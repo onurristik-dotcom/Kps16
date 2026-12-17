@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makine bilgi kartı</title>
+<meta name="claude:search" content="Mobil uygulama görünümünde pano bilgi kartı: QR okutulunca açılan, yerel kontrol panosunun motor ve ısıtıcı devrelerini, aranabilir parça listesini, proje çizim sayfa rehberini, bakım periyotlarını ve arıza kayıtlarını tek yerde gösteren araç. Parça kodu kopyalanır, arıza WhatsApp mesajı olarak bildirilir. Endüstriyel sarı-siyah, alt sekme çubuklu bakım rehberi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#0f0f10);--card:light-dark(#fff,#1b1b1d);--ink:light-dark(#141414,#f2f2f0);--mute:light-dark(#5d5d5d,#a5a5a5);--line:light-dark(#e2e2de,#2c2c2f);--y:#ffc400;--k:#141414;--red:light-dark(#b3261e,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:92px}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.code{font-family:'Barlow Condensed',sans-serif;font-weight:700;background:var(--k);color:var(--y);padding:1px 7px;border-radius:5px;font-size:15px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ===== görsel editör ===== */
+.blk.hid{display:none}
+.blk{position:relative}
+#edbtn{display:none;border:0;background:var(--k);color:var(--y);border-radius:8px;padding:8px 12px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
+body.can-edit #edbtn{display:inline-block}
+.top{flex-wrap:wrap}
+.ub-h{margin:6px 0 12px}.ub-h.s-Büyük{font-size:40px}.ub-h.s-Orta{font-size:30px}.ub-h.s-Küçük{font-size:22px}.ub-h.a-Orta{text-align:center}
+.ub-t{white-space:pre-wrap;margin:0}
+.card.t-y,.warn.t-y{background:light-dark(#fff4cc,#2b2414);border-color:var(--y)}
+.card.t-k{background:var(--k);color:#fff;border-color:var(--k)}.card.t-k h2{color:var(--y)}
+.card.t-r,.warn.t-r{background:light-dark(#fde8e6,#2e1513);border-color:var(--red)}
+.card.t-b,.warn.t-b{background:light-dark(#e6f0fd,#13202e);border-color:#3d7bd9}
+.card.t-g,.warn.t-g{background:light-dark(#e7f6ea,#132a18);border-color:#2f9a4a}
+.warn{white-space:pre-wrap}
+.tw{overflow-x:auto}.ub-tb{border-collapse:collapse;width:100%;font-size:14px}.ub-tb th,.ub-tb td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.ub-tb th{background:var(--k);color:var(--y);font-weight:600}
+.ub-img img{display:block;width:100%;height:auto;border-radius:8px}.ub-img figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.ub-img{margin:0 0 12px}
+.blk>.btn{margin:0 0 12px}
+.ub-hr{border:0;border-top:2px dashed var(--line);margin:8px 0 20px}
+body.editing .blk{outline:2px dashed transparent;outline-offset:4px;border-radius:12px;margin-bottom:10px}
+body.editing .blk:hover{outline-color:var(--line)}
+body.editing .blk.sel{outline-color:var(--y)}
+body.editing .blk.hid{display:block;opacity:.45}
+body.editing .blk.orphan{display:none}
+body.editing [contenteditable]{outline:1px dotted var(--mute);outline-offset:2px;cursor:text;min-width:2em;display:inline-block}
+body.editing .warn[contenteditable],body.editing .ub-t[contenteditable]{display:block}
+.btb{display:flex;align-items:center;gap:4px;background:var(--k);color:#fff;border-radius:8px;padding:4px 6px;margin-bottom:6px;font-size:13px}
+.btb b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btb i{color:var(--y);font-style:normal;font-size:12px}
+.btb button{background:#333;color:#fff;border:0;border-radius:6px;min-width:34px;min-height:34px;font-size:15px;cursor:pointer}
+.hdl{cursor:grab;touch-action:none;font-size:22px;line-height:1;padding:4px 8px;color:var(--y);user-select:none}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important}
+#ghost{position:fixed;z-index:60;pointer-events:none;background:var(--y);color:var(--k);font-weight:700;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:14px}
+#dropind{position:fixed;z-index:59;height:4px;background:var(--y);border-radius:4px;pointer-events:none;box-shadow:0 0 0 2px var(--k)}
+#epanel{position:fixed;z-index:40;background:var(--card);color:var(--ink);border-top:4px solid var(--y);box-shadow:0 -8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;left:0;right:0;bottom:64px;height:46vh}
+body.editing{padding-bottom:calc(46vh + 92px)}
+@media (min-width:900px){#epanel{left:auto;top:0;bottom:0;width:360px;height:auto;border-top:0;border-left:4px solid var(--y)}body.editing{padding-bottom:92px;padding-right:360px}body.editing nav{right:360px}}
+.eph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.eph b{flex:1;font-family:'Barlow Condensed';font-size:22px}
+.eph .btn{width:auto;margin:0;padding:8px 14px;min-height:42px;font-size:15px}
+.eph .btn:disabled{opacity:.45}
+.ept{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.ept button{background:none;border:0;padding:10px 4px;min-height:44px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mute)}
+.ept button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--y)}
+.epb{overflow:auto;padding:12px 14px 30px;flex:1}
+.epb h3{font-family:'Barlow Condensed';font-size:20px;margin:14px 0 6px}
+.epb label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.epb input,.epb textarea,.epb select{width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.epb .btn{margin-top:10px}
+.palg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pal{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;min-height:48px;font-size:14px;font-weight:600;cursor:grab;touch-action:none;user-select:none}
+.pal span{flex:none;width:30px;height:30px;border-radius:8px;background:var(--k);color:var(--y);display:grid;place-items:center;font-size:15px}
+.hrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hrow small{color:var(--mute);flex:1}.hrow button{border:0;background:var(--k);color:var(--y);border-radius:8px;padding:6px 10px;min-height:36px;font-weight:600;cursor:pointer}
+.led{display:flex;flex-direction:column;gap:8px}
+.lrow{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.lrow input,.lrow textarea{font-size:15px;padding:8px}
+.lbt{display:flex;gap:6px;justify-content:flex-end}.lbt button{border:1px solid var(--line);background:var(--card);border-radius:6px;min-width:38px;min-height:34px;cursor:pointer}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-150%);background:var(--k);color:var(--y);padding:10px 16px;border-radius:10px;font-weight:600;z-index:80;transition:transform .25s}
+#toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--y);color:var(--k);border-bottom:6px solid var(--k);background-image:repeating-linear-gradient(-45deg,transparent 0 22px,rgba(0,0,0,.05) 22px 44px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;font-size:14px;font-weight:600}
+.top b{font-family:'Barlow Condensed';font-size:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px;align-items:end;padding:14px 0 18px}
+.hero h1{font-size:42px}
+.hero p{margin:6px 0 0;font-size:15px}
+.specs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.specs span{background:var(--k);color:#fff;font-size:13px;padding:4px 9px;border-radius:6px}
+.hero svg{width:118px;height:auto}
+.mini .hero{display:none}
+#msel{background:var(--k);color:var(--y);border:0;border-radius:8px;padding:8px 10px;font-weight:700;font-size:14px;min-height:40px;max-width:60%}
+.dh{font-size:19px;margin:14px 0 2px;color:var(--mute)}.dh:first-child{margin-top:4px}.mini .top{padding-bottom:14px}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><b>Makine Kartı</b><button type="button" id="edbtn" data-act="edit">✎ Düzenle</button><select id="msel" aria-label="Makine seç"></select></div>
+  <div class="hero">
+   <div>
+    <span class="tag" style="background:var(--k);color:var(--y)" id="code"></span>
+    <h1 id="name"></h1>
+    <p id="sub"></p>
+    <div class="specs" id="specs"></div>
+   </div>
+   <svg viewBox="0 0 120 170" aria-label="Pano çizimi">
+    <rect x="6" y="152" width="108" height="12" fill="#141414"/>
+    <rect x="10" y="6" width="100" height="146" rx="3" fill="#141414"/>
+    <rect x="16" y="12" width="88" height="134" rx="2" fill="#2a2a2a"/>
+    <rect x="22" y="18" width="76" height="22" fill="#3d3d3d"/>
+    <g fill="#5ab0ff"><rect x="25" y="21" width="7" height="16"/><rect x="34" y="21" width="7" height="16"/><rect x="43" y="21" width="7" height="16"/><rect x="52" y="21" width="7" height="16"/><rect x="61" y="21" width="7" height="16"/></g>
+    <rect x="72" y="21" width="22" height="16" fill="#0a7"/>
+    <g fill="#ddd"><rect x="22" y="48" width="8" height="18"/><rect x="32" y="48" width="8" height="18"/><rect x="42" y="48" width="8" height="18"/><rect x="52" y="48" width="8" height="18"/><rect x="62" y="48" width="8" height="18"/><rect x="72" y="48" width="8" height="18"/><rect x="82" y="48" width="8" height="18"/></g>
+    <g fill="#ffc400"><rect x="22" y="74" width="12" height="20" rx="1"/><rect x="38" y="74" width="12" height="20" rx="1"/><rect x="54" y="74" width="12" height="20" rx="1"/><rect x="70" y="74" width="12" height="20" rx="1"/><rect x="86" y="74" width="12" height="20" rx="1"/></g>
+    <g fill="#666"><rect x="22" y="104" width="76" height="4"/><rect x="22" y="114" width="76" height="4"/><rect x="22" y="124" width="76" height="4"/></g>
+    <circle cx="96" cy="138" r="5" fill="#d32"/><circle cx="84" cy="138" r="4" fill="#ffc400"/>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<style>
+main section{display:none;padding-top:18px}main section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:26px;margin-bottom:6px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--k);color:#fff;border-radius:14px;padding:12px}
+.kpi b{display:block;font-family:'Barlow Condensed';font-size:36px;line-height:1;color:var(--y)}
+.kpi span{font-size:13px}
+.doc{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;padding:12px 0;border-bottom:1px solid var(--line);min-height:60px}
+.doc:last-child{border-bottom:0}
+.ico{flex:none;width:44px;height:44px;border-radius:10px;background:var(--k);color:var(--y);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:700;font-size:15px}
+.doc div{flex:1}.doc small{display:block;color:var(--mute);font-size:13px}
+.doc .go{font-size:22px;color:var(--mute)}
+.mt h3{font-size:21px;margin:12px 0 4px}
+.mt ul{margin:4px 0;padding-left:20px}.mt li{margin-bottom:4px}
+.per{display:inline-block;background:var(--y);color:var(--k);font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:2px;font-family:Inter}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pg:last-child{border-bottom:0}
+.pg small{grid-column:1;color:var(--mute);font-size:13px}
+.pg em{font-style:normal;font-weight:600;grid-row:1/3;grid-column:2;align-self:center;font-size:14px;white-space:nowrap}
+.warn{background:light-dark(#fff4cc,#2b2414);border:1px solid var(--y);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+</style>
+<main class="wrap">
+ <section id="ozet" class="on">
+  <div class="grid" id="kpis" data-sys="kpis"></div>
+  <div class="card" data-sys="docs"><h2>Belgeler</h2><p class="note">Drive'da açılır. Görmek için Drive erişim izni gerekir.</p><div id="docs"></div></div>
+  <div class="card mt" data-sys="bakim"><h2>Bakım</h2><div id="bakim"></div></div>
+  <div class="card" id="authcard" data-sys="auth"></div>
+  <div class="card" data-sys="pages"><h2 id="pgt">Proje sayfa rehberi</h2><p class="note" id="pgn"></p><div id="pages"></div></div>
+ </section>
+
+<style>
+.search{margin-bottom:10px}
+.search input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:48px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--k);color:var(--y);border-color:var(--k)}
+details.f{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--y);border-radius:12px;margin-bottom:10px}
+details.f summary{list-style:none;padding:14px;cursor:pointer}
+details.f summary::-webkit-details-marker{display:none}
+.f h3{font-size:22px;margin:4px 0}
+.f .meta{font-size:13px;color:var(--mute)}
+.f .body{padding:0 14px 14px}
+.f ol{padding-left:22px;margin:8px 0}.f li{margin-bottom:6px}
+.dev{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.dev span:last-child{color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:30px 8px}
+.count{font-size:13px;color:var(--mute);margin:0 0 8px}
+.part{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.part .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.part .r1 b{font-weight:600}
+.part .t{font-size:15px;margin:4px 0 2px}
+.part .m{font-size:13px;color:var(--mute)}
+.pn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--bg);border-radius:8px;padding:4px 4px 4px 10px}
+.pn code{font:600 14px/1.3 Inter,sans-serif;overflow-wrap:anywhere}
+.pn button{flex:none;border:0;background:var(--k);color:var(--y);border-radius:8px;padding:8px 12px;min-height:40px;font-size:13px;font-weight:600;cursor:pointer}
+</style>
+ <section id="devre">
+  <div class="warn" data-sys="warn"><b>Güvenlik:</b> Pano içinde çalışmadan önce enerjiyi kesin, kilitleyip etiketleyin ve gerilim olmadığını ölçerek doğrulayın.</div>
+  <div data-sys="feeders"><div class="search"><input id="qd" type="search" placeholder="Devre ara… (prelube, fan, Q2, K11)" aria-label="Devrelerde ara"></div>
+  <div id="feeders"></div></div>
+ </section>
+
+ <section id="parca">
+  <div data-sys="parts"><div class="search"><input id="qp" type="search" placeholder="Etiket, parça no, tip… (Q2, LC1D09, 6ES7)" aria-label="Parçalarda ara"></div>
+  <div class="chips" id="pchips"></div>
+  <p class="count" id="pcount"></p>
+  <div id="parts"></div></div>
+ </section>
+
+ <section id="ariza">
+  <div data-sys="faults"><div class="search"><input id="qf" type="search" placeholder="Arıza kayıtlarında ara…" aria-label="Arızalarda ara"></div>
+  <div id="faults"></div></div>
+ </section>
+
+<style>
+form label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+form input,form textarea,form select{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.btn{display:block;width:100%;margin-top:14px;background:var(--y);color:var(--k);border:0;border-radius:12px;padding:14px;font-weight:700;font-size:17px;min-height:52px;cursor:pointer;text-align:center;text-decoration:none}
+.btn.dark{background:var(--k);color:var(--y)}
+#out{display:none;margin-top:14px}
+#out pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 Inter,sans-serif;margin:0}
+dialog#edlg{border:0;border-radius:16px;padding:18px;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--ink)}dialog#edlg::backdrop{background:rgba(0,0,0,.55)}#edlg h2{font-size:26px}.erow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn.del{background:var(--red);color:#fff}.edb{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:40px;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto}.body .edb{margin-top:8px}.addb{border:0;background:var(--k);color:var(--y);border-radius:8px;padding:8px 12px;min-height:40px;font-weight:600;cursor:pointer;margin-left:8px}.count{display:flex;align-items:center;justify-content:space-between}.st{background:var(--red);color:#fff;border-radius:6px;padding:1px 6px;font-weight:700}details.f.open-f{border-left-color:var(--red)}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:10px 16px 20px}
+</style>
+ <section id="bildir">
+  <div class="card" data-sys="bildir">
+   <h2>Arıza bildir</h2>
+   <p class="note">Bildirim hazır bir WhatsApp mesajına dönüşür, bakım sorumlusuna gönderirsiniz.</p>
+   <form id="frm">
+    <label for="who">Adınız</label><input id="who" required autocomplete="name">
+    <label for="ckt">Hangi devre?</label><select id="ckt"></select>
+    <label for="alarm">Alarm / hata mesajı (varsa)</label><input id="alarm" placeholder="SCADA veya panodaki mesaj">
+    <label for="what">Ne oldu?</label><textarea id="what" rows="4" required placeholder="Belirtiyi kısaca yazın"></textarea>
+    <label for="lvl">Durum</label>
+    <select id="lvl"><option>Çalışıyor, anormallik var</option><option>Devre dışı / attı</option><option>Motor durdu</option><option>Güvenlik riski var</option></select>
+    <button class="btn" type="submit">Bildirimi hazırla</button>
+   </form>
+   <div id="out">
+    <pre id="msg"></pre>
+    <a class="btn" id="wa" href="#">WhatsApp'ta gönder</a>
+    <button class="btn dark" type="button" id="cp">Metni kopyala</button>
+    <button class="btn" type="button" id="svb" data-act="savebildir" style="display:none">Arıza kaydı olarak kaydet</button>
+   </div>
+  </div>
+ </section>
+ <footer>Proje belgeleri gizlidir, yalnızca yetkili personel içindir.</footer>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--k);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border:0;color:#bbb;padding:10px 0 12px;min-height:64px;cursor:pointer;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current=page]{color:var(--y)}
+</style>
+<nav aria-label="Sekmeler">
+ <button data-t="ozet" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Özet</button>
+ <button data-t="devre"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Devreler</button>
+ <button data-t="parca"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M4 12h5"/></svg>Parçalar</button>
+ <button data-t="ariza"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z M12 10v5 M12 18v.5"/></svg>Arızalar</button>
+ <button data-t="bildir"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/></svg>Bildir</button>
+</nav>
+
+<script type="application/json" id="data">{"parts":[{"tag":"-A1","d":"Ethernet switch","t":"Scalance XB004-1G","tech":"4xEthernet ports, 1xSC","mk":"Siemens","pn":"6GK5004-1GL00-1AB2","q":1,"sh":["B01"]},{"tag":"-A2","d":"Modbus TCP/Modbus RTU/ASCII gateway","t":"MGate MB3170","tech":"12 to 48 VDC","mk":"Moxa","pn":"MGate MB3170","q":1,"sh":["B01","R10"]},{"tag":"-A11","d":"ET 200M Interface","t":"IM153-4PN","tech":"24 VDC, Max. 12 S7-300 modules","mk":"Siemens","pn":"6ES7153-4AA01-0XB0","q":1,"sh":["B01"]},{"tag":"-A101","d":"Binary output module","t":"SM322","tech":"24VDC, 0,5A","mk":"Siemens","pn":"6ES7322-1BL00-0AA0","q":1,"sh":["S01","S02","S03","S04"]},{"tag":"-A101.1","d":"Varioface","t":"FLKM 50/4-FLK14/PA-S300","tech":"40 pins","mk":"Phoenix Contact","pn":"2296281","q":1,"sh":["S01","S02","S03","S04"]},{"tag":"-X101.1","d":"Varioface","t":"PLC-V8/FLK14/OUT","tech":"24 VDC","mk":"Phoenix Contact","pn":"2295554","q":1,"sh":["B07","B13","B18","G03","G04","P01","S01"]},{"tag":"-X101.2","d":"Varioface","t":"PLC-V8/FLK14/OUT","tech":"24 VDC","mk":"Phoenix Contact","pn":"2295554","q":1,"sh":["B08","B14","G01","G04","G06","S02"]},{"tag":"-X101.3","d":"Varioface","t":"PLC-V8/FLK14/OUT","tech":"24 VDC","mk":"Phoenix Contact","pn":"2295554","q":1,"sh":["G04","G08","S03"]},{"tag":"-X101.4","d":"Varioface","t":"PLC-V8/FLK14/OUT","tech":"24 VDC","mk":"Phoenix Contact","pn":"2295554","q":1,"sh":["B06","B09","B16","B23","G06","P01","S04"]},{"tag":"-A102","d":"Binary input module","t":"SM321","tech":"24VDC","mk":"Siemens","pn":"6ES7321-1BP00-0AA0","q":1,"sh":["R01","R02","R03","R04","R05","R06","R07","R08"]},{"tag":"-X102.1","d":"Connector","t":"6ES7392-1BN00-0AA0","tech":"40 pins","mk":"Siemens","pn":"6ES7392-1BN00-0AA0","q":1,"sh":["R01","R02","R03","R04"]},{"tag":"-A103","d":"Analogue input module","t":"SM331","tech":"0..20 mA, 0..10 V","mk":"Siemens","pn":"6ES7331-1KF02-0AB0","q":1,"sh":["T01","T02"]},{"tag":"-A103.1","d":"Connector","t":"6ES7392-1BM01-0AA0","tech":"40 pins","mk":"Siemens","pn":"6ES7392-1BM01-0AA0","q":1,"sh":["T01","T02"]},{"tag":"-A104","d":"Analogue input module","t":"SM331","tech":"0..20 mA, 0..10 V","mk":"Siemens","pn":"6ES7331-1KF02-0AB0","q":1,"sh":["T03","T04"]},{"tag":"-A104.1","d":"Connector","t":"6ES7392-1BM01-0AA0","tech":"40 pins","mk":"Siemens","pn":"6ES7392-1BM01-0AA0","q":1,"sh":["T03","T04"]},{"tag":"-A105","d":"Analogue input module","t":"SM331","tech":"0..20 mA, 0..10 V","mk":"Siemens","pn":"6ES7331-1KF02-0AB0","q":1,"sh":["T05","T06"]},{"tag":"-A105.1","d":"Connector","t":"6ES7392-1BM01-0AA0","tech":"40 pins","mk":"Siemens","pn":"6ES7392-1BM01-0AA0","q":1,"sh":["T05","T06"]},{"tag":"-A106","d":"Analogue output module","t":"SM332","tech":"0..20 mA, 0..10 V","mk":"Siemens","pn":"6ES7332-5HF00-0AB0","q":1,"sh":["U01","U02"]},{"tag":"-A106.1","d":"Connector","t":"6ES7392-1BM01-0AA0","tech":"40 pins","mk":"Siemens","pn":"6ES7392-1BM01-0AA0","q":1,"sh":["U01","U02"]},{"tag":"-A107","d":"Binary input module","t":"SM321","tech":"24VDC","mk":"Siemens","pn":"6ES7321-1BL00-0AA0","q":1,"sh":["R09","R10","R11","R12"]},{"tag":"-A107.1","d":"Connector","t":"6ES7392-1BM01-0AA0","tech":"40 pins","mk":"Siemens","pn":"6ES7392-1BM01-0AA0","q":1,"sh":["R09","R10","R11","R12"]},{"tag":"-A108","d":"Analogue input module","t":"SM331","tech":"0..20 mA, 0..10 V","mk":"Siemens","pn":"6ES7331-1KF02-0AB0","q":1,"sh":["T07","T08"]},{"tag":"-A108.1","d":"Connector","t":"6ES7392-1BM01-0AA0","tech":"40 pins","mk":"Siemens","pn":"6ES7392-1BM01-0AA0","q":1,"sh":["T07","T08"]},{"tag":"-B01","d":"Converter","t":"QUINT-PS/24DC/24DC/10","tech":"Input: 18-32VDC, Output: 18VDC-29.5VDC/10A","mk":"Phoenix Contact","pn":"2320092","q":1,"sh":["B01","R08"]},{"tag":"-B02","d":"Supervision relay","t":"CM-IWS.1S","tech":"24-240 VAC/DC","mk":"ABB","pn":"1SVR730660R0100","q":1,"sh":["B03","R05"]},{"tag":"-C1","d":"Cubicle","t":"Top enclosure system (TS)","tech":"W:1200xH:1800xD:500mm","mk":"Rittal","pn":"TS 8285.500","q":1,"sh":[]},{"tag":"-D1","d":"Disconnect terminal","t":"WTR 2.5/Diode","tech":"500V, 24A","mk":"Weidmüller","pn":"1855610000","q":1,"sh":["B13"]},{"tag":"-E","d":"Feed-through terminal","t":"AKG 4 BK","tech":"41A","mk":"Phoenix Contact","pn":"0421032","q":47,"sh":[]},{"tag":"-E001","d":"Outlet","t":"4152-6","tech":"400 VAC, 16A, IP67, Red","mk":"PCE","pn":"4152-6.s","q":1,"sh":["B19"]},{"tag":"-E2","d":"Lamp","t":"Wardrobe lighting","tech":"Base E27","mk":"Ensto Eksaktor","pn":"9020 B","q":1,"sh":["B20"]},{"tag":"-E4","d":"Cooling unit","t":"SK 3186.930","tech":"230VAC, 50/60Hz, 360W","mk":"Rittal","pn":"13392341005","q":1,"sh":["B21","R05"]},{"tag":"-F04","d":"Safety relay","t":"NES13D","tech":"1xNC, 3xNO, 24 VDC","mk":"Carlo Gavazzi","pn":"NES13DB24SA","q":1,"sh":["K01"]},{"tag":"-F10","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C4A","tech":"4A","mk":"Schneider Electric","pn":"A9F04204","q":1,"sh":["B01"]},{"tag":"-F11","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04201","q":1,"sh":["B02"]},{"tag":"-F12","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C2A","tech":"2A","mk":"Schneider Electric","pn":"A9F04202","q":1,"sh":["B02"]},{"tag":"-F13","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C6A","tech":"6A","mk":"Schneider Electric","pn":"A9F04206","q":1,"sh":["B02"]},{"tag":"-F14","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04201","q":1,"sh":["B02"]},{"tag":"-F15","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04201","q":1,"sh":["B02"]},{"tag":"-F16","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04201","q":1,"sh":["B02"]},{"tag":"-F17","d":"Residual current circuit breaker","t":"DCP N Vigi 6kA 3C16","tech":"16A/30mA","mk":"Schneider Electric","pn":"A9N19874","q":1,"sh":["B19"]},{"tag":"-F18","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C6A","tech":"6A","mk":"Schneider Electric","pn":"A9F04206","q":1,"sh":["B02"]},{"tag":"-F19","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04201","q":1,"sh":["B02"]},{"tag":"-F20","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04201","q":1,"sh":["B02"]},{"tag":"-F21","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C2A","tech":"2A","mk":"Schneider Electric","pn":"A9F04202","q":1,"sh":["B25"]},{"tag":"-F22","d":"Miniature circuit breaker","t":"Acti 9 iC60N 1P C4A","tech":"4A","mk":"Schneider Electric","pn":"A9F04104","q":1,"sh":["B25"]},{"tag":"-F23","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04201","q":1,"sh":["B02"]},{"tag":"-F25","d":"Miniature circuit breaker","t":"Acti 9 iC60N 3P C10A","tech":"10A","mk":"Schneider Electric","pn":"A9F04310","q":1,"sh":["B12"]},{"tag":"-F28","d":"Miniature circuit breaker","t":"Acti 9 iC60N 1P C1A","tech":"1A","mk":"Schneider Electric","pn":"A9F04101","q":1,"sh":["B25"]},{"tag":"-F29","d":"Earth leakage protection","t":"DCP H Vigi 10kA 2C16","tech":"16A","mk":"Schneider Electric","pn":"A9N19854","q":1,"sh":["B21"]},{"tag":"-F30","d":"Earth leakage protection","t":"DCP H Vigi 10kA 2C16","tech":"16A","mk":"Schneider Electric","pn":"A9N19854","q":1,"sh":["B22"]},{"tag":"-F32","d":"Miniature circuit breaker","t":"Acti 9 iC60N 3P C10A","tech":"10A","mk":"Schneider Electric","pn":"A9F04310","q":1,"sh":["B24"]},{"tag":"-H5.1","d":"Switch-Position Indicator","t":"SE-22D-PI-FB","tech":"24 VAC/DC","mk":"Solitronics","pn":"SE-22D-PI-FB1-23","q":1,"sh":["P01"]},{"tag":"-K1","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B14","R03"]},{"tag":"-K2","d":"Contactor","t":"LC1D65F7","tech":"110VAC, 65A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D65F7","q":1,"sh":["B07","R01"]},{"tag":"-K3","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B15","R01"]},{"tag":"-K5.1","d":"Contactor","t":"LC1D25F7","tech":"110VAC, 25A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D25F7","q":1,"sh":["B13","R02"]},{"tag":"-K6","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B08","R08"]},{"tag":"-K11","d":"Contactor","t":"LC1D18F7","tech":"110VAC, 18A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D18F7","q":1,"sh":["B09","R10"]},{"tag":"-K12","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B06","R09"]},{"tag":"-K17","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B16"]},{"tag":"-K17.1","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B16"]},{"tag":"-K21.1","d":"Contactor","t":"LC1D18BD","tech":"24VDC, 18A","mk":"Schneider Electric","pn":"LC1D18BD","q":1,"sh":["B05","K01"]},{"tag":"-K21.2","d":"Contactor","t":"LC1D18BD","tech":"24VDC, 18A","mk":"Schneider Electric","pn":"LC1D18BD","q":1,"sh":["B05","K01","R01"]},{"tag":"-K21.3","d":"Contactor","t":"LC1D18BD","tech":"24VDC, 18A","mk":"Schneider Electric","pn":"LC1D18BD","q":1,"sh":["B05","K01","R01"]},{"tag":"-K22","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B13"]},{"tag":"-K29.1","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B23","R12"]},{"tag":"-K29.2","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz","mk":"Schneider Electric","pn":"LC1D09F7","q":1,"sh":["B23","R12"]},{"tag":"-K51","d":"Auxiliary relay","t":"RXM 4GB1F7","tech":"120 VAC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1F7 120VAC","q":1,"sh":["B25","R02"]},{"tag":"-K52","d":"Auxiliary relay","t":"RXM 4GB1F7","tech":"120 VAC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1F7 120VAC","q":1,"sh":["B07","B13","B15","G01"]},{"tag":"-K59","d":"Auxiliary relay","t":"RXM 4GB1F7","tech":"120 VAC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1F7 120VAC","q":1,"sh":["B18"]},{"tag":"-K61","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G07","R10"]},{"tag":"-K62","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G07","R09"]},{"tag":"-K63","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["B06","G07","R09"]},{"tag":"-K64","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G07","R06"]},{"tag":"-K65","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G07","R06"]},{"tag":"-K67","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G05","R07"]},{"tag":"-K68","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G05","R07"]},{"tag":"-K69","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G04","G05","R07"]},{"tag":"-K70","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A","mk":"Schneider Electric","pn":"RXM 4GB1BD 24VDC","q":1,"sh":["G05","R07"]},{"tag":"-N","d":"Feed-through terminal","t":"KE62.2","tech":"800V, Cu 245 A, Al 220 A","mk":"Ensto","pn":"1933066","q":1,"sh":["B04"]},{"tag":"-PE","d":"Feed-through terminal","t":"KE63.3","tech":"Cu 320 A, Al 290 A","mk":"Ensto","pn":"1933070","q":1,"sh":["B04","B14","B15","B16","B17","B19","B21","B22","B23","B24","B25","G04","G07"]},{"tag":"-PE1","d":"Earthing bar","t":"NLS-CU 3/10","tech":"3x10x1000mm","mk":"Phoenix Contact","pn":"0402174","q":7,"sh":["A11"]},{"tag":"-PT100","d":"Temperature sensor","t":"STTB 2,5-PT100 MD","tech":"","mk":"Phoenix Contact","pn":"3035564","q":1,"sh":["T01"]},{"tag":"-Q0","d":"Switch","t":"OT200E03","tech":"200A","mk":"ABB","pn":"1SCA022712R1010","q":1,"sh":["B04"]},{"tag":"-Q1","d":"Manual motor starter","t":"GV2 ME08","tech":"2.5 … 4.0 A","mk":"Schneider Electric","pn":"GV2ME08","q":1,"sh":["B14"]},{"tag":"-Q2","d":"Manual motor starter","t":"GV3 P65","tech":"48 … 65 A","mk":"Schneider Electric","pn":"GV3P65","q":1,"sh":["B07"]},{"tag":"-Q3","d":"Miniature circuit breaker","t":"Acti 9 iC60N 3P C4A","tech":"4A","mk":"Schneider Electric","pn":"A9F04304","q":1,"sh":["B15"]},{"tag":"-Q5.1","d":"Manual motor starter","t":"GV2 ME22","tech":"20 … 25 A","mk":"Schneider Electric","pn":"GV2ME22","q":1,"sh":["B13"]},{"tag":"-Q6","d":"Manual motor starter","t":"GV2 ME06","tech":"1.0 … 1.6 A","mk":"Schneider Electric","pn":"GV2ME06","q":1,"sh":["B08"]},{"tag":"-Q11","d":"Manual motor starter","t":"GV2 ME16","tech":"9 … 14 A","mk":"Schneider Electric","pn":"GV2ME16","q":1,"sh":["B09"]},{"tag":"-Q12","d":"Manual motor starter","t":"GV2 ME07","tech":"1.6 … 2.5 A","mk":"Schneider Electric","pn":"GV2ME07","q":1,"sh":["B06"]},{"tag":"-Q17","d":"Earth leakage protection","t":"iDPN 2C16 30mA 10kA","tech":"16A","mk":"Schneider Electric","pn":"A9D37616","q":1,"sh":["B16"]},{"tag":"-Q20","d":"Earth leakage protection","t":"iDPN 2C16 30mA 10kA","tech":"16A","mk":"Schneider Electric","pn":"A9D37616","q":1,"sh":["B17"]},{"tag":"-Q21","d":"Manual motor starter","t":"GV2 ME16","tech":"9 … 14 A","mk":"Schneider Electric","pn":"GV2ME16","q":1,"sh":["B05"]},{"tag":"-Q28","d":"Manual motor starter","t":"GV2 ME05","tech":"0.63 … 1.0 A","mk":"Schneider Electric","pn":"GV2ME05","q":1,"sh":["B10"]},{"tag":"-Q29","d":"Manual motor starter","t":"GV2 ME05","tech":"0.63 … 1.0 A","mk":"Schneider Electric","pn":"GV2ME05","q":1,"sh":["B11"]},{"tag":"-Q29.1","d":"Manual motor starter","t":"GV2 ME07","tech":"1.6 … 2.5 A","mk":"Schneider Electric","pn":"GV2ME07","q":1,"sh":["B23"]},{"tag":"-Q29.2","d":"Manual motor starter","t":"GV2 ME07","tech":"1.6 … 2.5 A","mk":"Schneider Electric","pn":"GV2ME07","q":1,"sh":["B23"]},{"tag":"-S1","d":"Contact block","t":"ZBE 101","tech":"250V","mk":"Schneider Electric","pn":"ZBE 101","q":1,"sh":["B14"]},{"tag":"-S2","d":"Contact block","t":"ZBE 101","tech":"250V","mk":"Schneider Electric","pn":"ZBE 101","q":1,"sh":["B07","R01"]},{"tag":"-S3","d":"Contact block holder","t":"ZB5 AW0B__","tech":"24 V AC/DC","mk":"Schneider Electric","pn":"ZB5-AW0B13","q":1,"sh":["B15"]},{"tag":"-S5","d":"Contact block","t":"ZBE 101","tech":"250V","mk":"Schneider Electric","pn":"ZBE 101","q":2,"sh":["B13","R02"]},{"tag":"-S6","d":"Contact block holder","t":"ZB5 AW0B__","tech":"24 V AC/DC","mk":"Schneider Electric","pn":"ZB5-AW0B13","q":1,"sh":["B08"]},{"tag":"-S10","d":"Contact block holder","t":"ZB5 AW0B__","tech":"24 V AC/DC","mk":"Schneider Electric","pn":"ZB5-AW0B11","q":1,"sh":["P01"]},{"tag":"-S11","d":"Contact block","t":"ZBE 101","tech":"250V","mk":"Schneider Electric","pn":"ZBE 101","q":2,"sh":["B09","R10"]},{"tag":"-S12","d":"Contact block","t":"ZBE 101","tech":"250V","mk":"Schneider Electric","pn":"ZBE 101","q":1,"sh":["B06","R09"]},{"tag":"-S13","d":"Contact block","t":"ZBE 101","tech":"250V","mk":"Schneider Electric","pn":"ZBE 101","q":2,"sh":["B18","R11"]},{"tag":"-S14","d":"Contact block holder","t":"ZB5 AW0B__","tech":"24 V AC/DC","mk":"Schneider Electric","pn":"ZB5-AW0B11","q":1,"sh":["P01","R07"]},{"tag":"-S15","d":"Contact block holder","t":"ZB5 AW0B__","tech":"24 V AC/DC","mk":"Schneider Electric","pn":"ZB5-AW0B11","q":1,"sh":["P01","R07"]},{"tag":"-S17","d":"Contact block holder","t":"ZB5 AW0B__","tech":"24 V AC/DC","mk":"Schneider Electric","pn":"ZB5-AW0B13","q":1,"sh":["B16"]},{"tag":"-S20","d":"Contact block holder","t":"ZB5 AZ1__","tech":"","mk":"Schneider Electric","pn":"ZB5-AZ104","q":1,"sh":["K02","R03"]},{"tag":"-S21","d":"Contact block holder","t":"ZB5 AW0B__","tech":"24 V AC/DC","mk":"Schneider Electric","pn":"ZB5-AW0B11","q":1,"sh":["B05","K01"]},{"tag":"-S29","d":"Contact block","t":"ZBE 101","tech":"250V","mk":"Schneider Electric","pn":"ZBE 101","q":1,"sh":["B23","R12"]},{"tag":"-T1","d":"Transformer","t":"PE 300VA","tech":"480-380 / 110-24 V","mk":"Trafomic","pn":"0423194","q":1,"sh":["B25"]},{"tag":"-TE","d":"Feed-through terminal","t":"AKG 4 BK","tech":"41A","mk":"Phoenix Contact","pn":"0421032","q":3,"sh":[]},{"tag":"-U1","d":"Repeater power supply","t":"MACX MCR-EX-SL-IDSI-I","tech":"in/out 0...20 mA","mk":"Phoenix Contact","pn":"2865405","q":1,"sh":["G09"]},{"tag":"-U2","d":"Repeater power supply","t":"MACX MCR-EX-SL-IDSI-I","tech":"in/out 0...20 mA","mk":"Phoenix Contact","pn":"2865405","q":1,"sh":["G09"]},{"tag":"-U3","d":"Repeater power supply","t":"MACX MCR-EX-SL-RPSSI-I","tech":"in/out 0...20 mA","mk":"Phoenix Contact","pn":"2865340","q":1,"sh":["G09"]},{"tag":"-U4","d":"Repeater power supply","t":"MACX MCR-EX-SL-RPSSI-I","tech":"in/out 0...20 mA","mk":"Phoenix Contact","pn":"2865340","q":1,"sh":["G09"]},{"tag":"-X0","d":"Disconnect terminal","t":"WTL 6/1/STB","tech":"630V, 41A","mk":"Weidmüller","pn":"1016900000","q":2,"sh":["B01"]},{"tag":"-X1","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":3,"sh":["B14"]},{"tag":"-X2","d":"Feed-through terminal","t":"WDU 35N","tech":"1000V, 150A","mk":"Weidmüller","pn":"1040400000","q":3,"sh":["B07"]},{"tag":"-X3","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":3,"sh":["B15"]},{"tag":"-X4","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":20,"sh":["B18","G06","G07"]},{"tag":"-X5","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":2,"sh":["B13"]},{"tag":"-X6","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":3,"sh":["B08"]},{"tag":"-X10","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":7,"sh":["G08"]},{"tag":"-X11","d":"Feed-through terminal","t":"WDU 6","tech":"600V, 50A","mk":"Weidmüller","pn":"1020200000","q":3,"sh":["B09"]},{"tag":"-X12","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":3,"sh":["B06"]},{"tag":"-X14","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":33,"sh":["B02","G04","G05","G09"]},{"tag":"-X17","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":4,"sh":["B16"]},{"tag":"-X20","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":2,"sh":["B17"]},{"tag":"-X21","d":"Feed-through terminal","t":"WDU 6","tech":"600V, 50A","mk":"Weidmüller","pn":"1020200000","q":3,"sh":["B05"]},{"tag":"-X25","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":3,"sh":["B12"]},{"tag":"-X28","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":3,"sh":["B10"]},{"tag":"-X29","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":9,"sh":["B11","B23"]},{"tag":"-X32","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":3,"sh":["B24"]},{"tag":"-X38","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":2,"sh":["B25"]},{"tag":"-X41","d":"Disconnect terminal","t":"WTL 6/1/STB","tech":"630V, 41A","mk":"Weidmüller","pn":"1016900000","q":2,"sh":["B20"]},{"tag":"-X43","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":12,"sh":["B02","B14","B18","B25","G03","K02"]},{"tag":"-X44","d":"Feed-through terminal","t":"ZDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1632050000","q":2,"sh":["B22"]},{"tag":"-X102-","d":"Feed-through terminal","t":"ZDU 2.5/4AN","tech":"800V, 24A","mk":"Weidmüller","pn":"1608570000","q":4,"sh":["R01","R02","R03","R04","R05","R06","R07","R08"]},{"tag":"-X102+","d":"Feed-through terminal","t":"ZDU 2.5/4AN","tech":"800V, 24A","mk":"Weidmüller","pn":"1608570000","q":17,"sh":["R01","R02","R03","R04","R05","R06","R07","R08"]},{"tag":"-X103","d":"4-conductor terminal strip","t":"ZDK 2,5/1,5","tech":"500V, 20A","mk":"Weidmüller","pn":"1674300000","q":20,"sh":["T01","T02"]},{"tag":"-X104","d":"4-conductor terminal strip","t":"ZDK 2,5/1,5","tech":"500V, 20A","mk":"Weidmüller","pn":"1674300000","q":20,"sh":["T03","T04"]},{"tag":"-X105","d":"4-conductor terminal strip","t":"ZDK 2,5/1,5","tech":"500V, 20A","mk":"Weidmüller","pn":"1674300000","q":20,"sh":["T05","T06"]},{"tag":"-X106","d":"4-conductor terminal strip","t":"ZDK 2,5/1,5","tech":"500V, 20A","mk":"Weidmüller","pn":"1674300000","q":20,"sh":["U01","U02"]},{"tag":"-X107","d":"4-conductor terminal strip","t":"ZDK 2,5/1,5","tech":"500V, 20A","mk":"Weidmüller","pn":"1674300000","q":36,"sh":["R09","R10","R11","R12"]},{"tag":"-X108","d":"4-conductor terminal strip","t":"ZDK 2,5/1,5","tech":"500V, 20A","mk":"Weidmüller","pn":"1674300000","q":20,"sh":["T07","T08"]},{"tag":"-XD","d":"Disconnect terminal","t":"WTR 2.5/Diode","tech":"500V, 24A","mk":"Weidmüller","pn":"1855610000","q":15,"sh":["B05","B06","B07","B08","B09","B14","B15","B16","B18","B23","P01"]},{"tag":"-XF","d":"Fuse terminal","t":"WSI 6LD 10-36VAC/DC","tech":"10-36V AC/DC, 6.3A","mk":"Weidmüller","pn":"1011300000","q":20,"sh":["B01"]},{"tag":"-XF103","d":"Fuse terminal","t":"WSI 6LD 10-36VAC/DC","tech":"10-36V AC/DC, 6.3A","mk":"Weidmüller","pn":"1011300000","q":4,"sh":["T01","T02"]},{"tag":"-XF104","d":"Fuse terminal","t":"WSI 6LD 10-36VAC/DC","tech":"10-36V AC/DC, 6.3A","mk":"Weidmüller","pn":"1011300000","q":4,"sh":["T03","T04"]},{"tag":"-XF105","d":"Fuse terminal","t":"WSI 6LD 10-36VAC/DC","tech":"10-36V AC/DC, 6.3A","mk":"Weidmüller","pn":"1011300000","q":4,"sh":["T05","T06"]},{"tag":"-XF108","d":"Fuse terminal","t":"WSI 6LD 10-36VAC/DC","tech":"10-36V AC/DC, 6.3A","mk":"Weidmüller","pn":"1011300000","q":4,"sh":["T07","T08"]},{"tag":"-XP1","d":"Locking element","t":"Locking element 20/block","tech":"","mk":"Harting","pn":"09 14 000 9960","q":1,"sh":[]},{"tag":"-XP1.A","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":["T05","T07"]},{"tag":"-XP1.B","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":["T02","T05","U01"]},{"tag":"-XP1.C","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":["R06","U02"]},{"tag":"-XP1.D","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":[]},{"tag":"-XP3","d":"Front view","t":"Han Hinged frame for 3 modules","tech":"","mk":"Harting","pn":"09 14 010 0303","q":1,"sh":[]},{"tag":"-XP3.A","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":["T04"]},{"tag":"-XP3.B","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":["G07","R08","U02"]},{"tag":"-XP3.C","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":["G07","R09"]},{"tag":"-XP4","d":"Front view","t":"Han Hinged frame for 1 modules","tech":"","mk":"Harting","pn":"09 14 000 0304","q":1,"sh":[]},{"tag":"-XP4.A","d":"Female insert","t":"HAN DD Quick Lock","tech":"250V, 10A","mk":"Harting","pn":"09 14 012 2732","q":1,"sh":["B18","G06"]},{"tag":"-XT103","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":4,"sh":["T01","T02"]},{"tag":"-XT104","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":4,"sh":["T03","T04"]},{"tag":"-XT105","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":4,"sh":["T05","T06"]},{"tag":"-XT108","d":"Feed-through terminal","t":"WDU 4","tech":"800V, 32A","mk":"Weidmüller","pn":"1020100000","q":4,"sh":["T07","T08"]}],"feeders":[{"sh":"B05","n":"Turning gear motoru","kw":"5.5 kW","pg":16,"dev":[{"tag":"-K21.1","d":"Contactor","t":"LC1D18BD","tech":"24VDC, 18A"},{"tag":"-K21.2","d":"Contactor","t":"LC1D18BD","tech":"24VDC, 18A"},{"tag":"-K21.3","d":"Contactor","t":"LC1D18BD","tech":"24VDC, 18A"},{"tag":"-Q21","d":"Manual motor starter","t":"GV2 ME16","tech":"9 … 14 A"}]},{"sh":"B06","n":"Clean leak fuel pompa motoru","kw":"1.1 kW","pg":17,"dev":[{"tag":"-K12","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-K63","d":"Auxiliary relay","t":"RXM 4GB1BD","tech":"24 VDC, 3A"},{"tag":"-Q12","d":"Manual motor starter","t":"GV2 ME07","tech":"1.6 … 2.5 A"}]},{"sh":"B07","n":"Prelube (ön yağlama) pompa motoru","kw":"30 kW","pg":18,"dev":[{"tag":"-K2","d":"Contactor","t":"LC1D65F7","tech":"110VAC, 65A, 50/60Hz"},{"tag":"-K52","d":"Auxiliary relay","t":"RXM 4GB1F7","tech":"120 VAC, 3A"},{"tag":"-Q2","d":"Manual motor starter","t":"GV3 P65","tech":"48 … 65 A"}]},{"sh":"B08","n":"HT genleşme pompa motoru","kw":"0.37 kW","pg":19,"dev":[{"tag":"-K6","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-Q6","d":"Manual motor starter","t":"GV2 ME06","tech":"1.0 … 1.6 A"}]},{"sh":"B09","n":"Booster pompa motoru","kw":"7.5 kW","pg":20,"dev":[{"tag":"-K11","d":"Contactor","t":"LC1D18F7","tech":"110VAC, 18A, 50/60Hz"},{"tag":"-Q11","d":"Manual motor starter","t":"GV2 ME16","tech":"9 … 14 A"}]},{"sh":"B10","n":"Şarj havası filtresi A","kw":"0.18 kW","pg":21,"dev":[{"tag":"-Q28","d":"Manual motor starter","t":"GV2 ME05","tech":"0.63 … 1.0 A"}]},{"sh":"B11","n":"Şarj havası filtresi B","kw":"0.18 kW","pg":22,"dev":[{"tag":"-Q29","d":"Manual motor starter","t":"GV2 ME05","tech":"0.63 … 1.0 A"}]},{"sh":"B12","n":"Yağ buharı (oil mist) separatörü","kw":"3 kW","pg":23,"dev":[{"tag":"-F25","d":"Miniature circuit breaker","t":"Acti 9 iC60N 3P C10A","tech":"10A"}]},{"sh":"B13","n":"Motor egzoz gazı havalandırma fanı","kw":"11 kW","pg":24,"dev":[{"tag":"-K5.1","d":"Contactor","t":"LC1D25F7","tech":"110VAC, 25A, 50/60Hz"},{"tag":"-K22","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-Q5.1","d":"Manual motor starter","t":"GV2 ME22","tech":"20 … 25 A"}]},{"sh":"B14","n":"HT ön ısıtma pompa motoru","kw":"1.1 kW","pg":25,"dev":[{"tag":"-K1","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-Q1","d":"Manual motor starter","t":"GV2 ME08","tech":"2.5 … 4.0 A"}]},{"sh":"B15","n":"Jeneratör anti-kondensasyon ısıtıcıları","kw":"2.4 kW","pg":26,"dev":[{"tag":"-K3","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-Q3","d":"Miniature circuit breaker","t":"Acti 9 iC60N 3P C4A","tech":"4A"}]},{"sh":"B16","n":"Trace heating (CBU)","kw":"2.4 kW","pg":27,"dev":[{"tag":"-K17","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-K17.1","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-Q17","d":"Earth leakage protection","t":"iDPN 2C16 30mA 10kA","tech":"16A"}]},{"sh":"B17","n":"Trace heating","kw":"1 kW","pg":28,"dev":[{"tag":"-Q20","d":"Earth leakage protection","t":"iDPN 2C16 30mA 10kA","tech":"16A"}]},{"sh":"B18","n":"Dirty leak fuel oil pompa motoru","kw":"","pg":29,"dev":[{"tag":"-K59","d":"Auxiliary relay","t":"RXM 4GB1F7","tech":"120 VAC, 3A"}]},{"sh":"B19","n":"Priz","kw":"16 A","pg":30,"dev":[{"tag":"-F17","d":"Residual current circuit breaker","t":"DCP N Vigi 6kA 3C16","tech":"16A/30mA"}]},{"sh":"B20","n":"Pano aydınlatması","kw":"","pg":31,"dev":[]},{"sh":"B21","n":"Pano soğutma ünitesi","kw":"0.36 kW","pg":32,"dev":[{"tag":"-F29","d":"Earth leakage protection","t":"DCP H Vigi 10kA 2C16","tech":"16A"}]},{"sh":"B22","n":"Boru rafı elektrikli ısıtma","kw":"","pg":33,"dev":[{"tag":"-F30","d":"Earth leakage protection","t":"DCP H Vigi 10kA 2C16","tech":"16A"}]},{"sh":"B23","n":"Jeneratör yatak kaldırma (jacking) pompa motorları","kw":"1.1 kW","pg":34,"dev":[{"tag":"-K29.1","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-K29.2","d":"Contactor","t":"LC1D09F7","tech":"110VAC, 9A, 50/60Hz"},{"tag":"-Q29.1","d":"Manual motor starter","t":"GV2 ME07","tech":"1.6 … 2.5 A"},{"tag":"-Q29.2","d":"Manual motor starter","t":"GV2 ME07","tech":"1.6 … 2.5 A"}]},{"sh":"B24","n":"Otomatik yağlama yağı (L.O.) filtresi","kw":"0.5 kW","pg":35,"dev":[{"tag":"-F32","d":"Miniature circuit breaker","t":"Acti 9 iC60N 3P C10A","tech":"10A"}]},{"sh":"B25","n":"Gerilim dağıtımı 400 / 110 VAC","kw":"","pg":36,"dev":[{"tag":"-F21","d":"Miniature circuit breaker","t":"Acti 9 iC60N 2P C2A","tech":"2A"},{"tag":"-F22","d":"Miniature circuit breaker","t":"Acti 9 iC60N 1P C4A","tech":"4A"},{"tag":"-F28","d":"Miniature circuit breaker","t":"Acti 9 iC60N 1P C1A","tech":"1A"},{"tag":"-K51","d":"Auxiliary relay","t":"RXM 4GB1F7","tech":"120 VAC, 3A"},{"tag":"-T1","d":"Transformer","t":"PE 300VA","tech":"480-380 / 110-24 V"}]}],"groups":[{"n":"Yerleşim ve görünüşler","from":"A10","d":"Ön görünüş, iç yerleşim, alt görünüş, zemin planı, turning gear bağlantı kutusu","p0":6,"p1":11},{"n":"Besleme (24 VDC / 400 VAC)","from":"B01","d":"24 VDC besleme ve 400 VAC giriş","p0":12,"p1":15},{"n":"Motor ve ısıtıcı çıkışları","from":"B05","d":"Her motor/ısıtıcının güç devresi","p0":16,"p1":36},{"n":"Kumanda devreleri","from":"G01","d":"Kumanda devre şemaları, MCB açık alarmı, gaz regülasyon ünitesi (G09)","p0":37,"p1":45},{"n":"Turning gear kumandası","from":"K01","d":"Turning gear kontrolü","p0":46,"p1":46},{"n":"Acil stop / motor shutdown","from":"K02","d":"Acil durdurma devresi","p0":47,"p1":47},{"n":"Gösterge devresi","from":"P01","d":"Lamba ve göstergeler","p0":48,"p1":48},{"n":"PLC dijital girişler","from":"R01","d":"R01–R12","p0":49,"p1":60},{"n":"PLC dijital çıkışlar","from":"S01","d":"S01–S04","p0":61,"p1":64},{"n":"PLC analog girişler","from":"T01","d":"T01–T08","p0":65,"p1":72},{"n":"PLC analog çıkışlar","from":"U01","d":"U01–U02","p0":73,"p1":74},{"n":"Klemens tabloları","from":"X01","d":"X01–X50","p0":75,"p1":124},{"n":"Bağlantı listesi","from":"X51","d":"X51–X92","p0":125,"p1":166},{"n":"Parça listesi","from":"Z01","d":"Z01–Z10","p0":167,"p1":176},{"n":"Kablo listesi ve kablo bağlantıları","from":"—","d":"Kablo listesi ve kablo bağlantı listesi","p0":177,"p1":188}],"pg":{"A01":2,"A02":3,"A03":4,"A04":5,"A10":6,"A11":7,"A12":8,"A13":9,"A14":10,"A15":11,"B01":12,"B02":13,"B03":14,"B04":15,"B05":16,"B06":17,"B07":18,"B08":19,"B09":20,"B10":21,"B11":22,"B12":23,"B13":24,"B14":25,"B15":26,"B16":27,"B17":28,"B18":29,"B19":30,"B20":31,"B21":32,"B22":33,"B23":34,"B24":35,"B25":36,"G01":37,"G02":38,"G03":39,"G04":40,"G05":41,"G06":42,"G07":43,"G08":44,"G09":45,"K01":46,"K02":47,"P01":48,"R01":49,"R02":50,"R03":51,"R04":52,"R05":53,"R06":54,"R07":55,"R08":56,"R09":57,"R10":58,"R11":59,"R12":60,"S01":61,"S02":62,"S03":63,"S04":64,"T01":65,"T02":66,"T03":67,"T04":68,"T05":69,"T06":70,"T07":71,"T08":72,"U01":73,"U02":74,"X01":75,"X02":76,"X03":77,"X04":78,"X05":79,"X06":80,"X07":81,"X08":82,"X09":83,"X10":84,"X11":85,"X12":86,"X13":87,"X14":88,"X15":89,"X16":90,"X17":91,"X18":92,"X19":93,"X20":94,"X21":95,"X22":96,"X23":97,"X24":98,"X25":99,"X26":100,"X27":101,"X28":102,"X29":103,"X30":104,"X31":105,"X32":106,"X33":107,"X34":108,"X35":109,"X36":110,"X37":111,"X38":112,"X39":113,"X40":114,"X41":115,"X42":116,"X43":117,"X44":118,"X45":119,"X46":120,"X47":121,"X48":122,"X49":123,"X50":124,"X51":125,"X52":126,"X53":127,"X54":128,"X55":129,"X56":130,"X57":131,"X58":132,"X59":133,"X60":134,"X61":135,"X62":136,"X63":137,"X64":138,"X65":139,"X66":140,"X67":141,"X68":142,"X69":143,"X70":144,"X71":145,"X72":146,"X73":147,"X74":148,"X75":149,"X76":150,"X77":151,"X78":152,"X79":153,"X80":154,"X81":155,"X82":156,"X83":157,"X84":158,"X85":159,"X86":160,"X87":161,"X88":162,"X89":163,"X90":164,"X91":165,"X92":166,"Z01":167,"Z02":168,"Z03":169,"Z04":170,"Z05":171,"Z06":172,"Z07":173,"Z08":174,"Z09":175,"Z10":176}}</script>
+<script>
+{
+const BJA=JSON.parse(document.getElementById('data').textContent);
+let D=BJA,sheetPg={},byTag={};
+const DRV=id=>'https://drive.google.com/file/d/'+id+'/view';
+const M=[{
+ id:'bja0-1',code:'+BJA0_1',name:'Yerel kontrol panosu',
+ sub:'Motor-jeneratör yardımcı ekipmanları · ABB Oy · Proje CBG-032685',
+ loc:'KPS16',data:BJA,
+ kpis:()=>[[BJA.feeders.length,'çıkış devresi'],[BJA.parts.length,'parça kalemi'],[188,'sayfa proje']],
+ pagesTitle:'Proje sayfa rehberi',pagesNote:"Proje PDF'inde neyin hangi sayfada olduğu.",
+ bakimSrc:'Kaynak: Karmarine ECF-04 pano ve motor bakım formu.',
+ specs:['Rittal TS 1200×1800×500','Siemens S7-300 / ET 200M','400 / 110 / 24 V'],
+ docs:[
+  {k:'PDF',t:'BJA0_1 proje çizimleri',s:'ABB · 188 sayfa · şema, klemens, parça listesi',u:DRV('1QrUjVoMuO53r7PMz0SB6_GetyWYel-8O')},
+  {k:'DOC',t:'Pano ve motor bakım formu (ECF-04)',s:'Periyot ve megger kayıt formu',u:DRV('1NUn8l4eVGlvBMlWX9ty5ZWeglelvtAOE')},
+  {k:'PDF',t:'KPS16 SCADA operatör kılavuzu',s:'Alarm ekranları ve kullanım',u:DRV('1ItqBo1Ulf8hUWhC0zwagtEnsMbBBjkjE')},
+  {k:'DİR',t:'BJA Drive klasörü',s:'Yeni belgeler buraya eklenir',u:'https://drive.google.com/drive/folders/1OhjOoR-nI3FJ3ytVyG8QLmVQOqwkesWe'}
+ ],
+ bakim:[
+  {t:'Pano bakımı',p:'4 ayda bir',i:['Tüm kontaktörlerin hareketli ve sabit kontaklarını kontrol edin, temizleyin','Kablo bağlantılarını tek tek kontrol edin','Pano içini temizleyin',"Pano üzerindeki LED'leri kontrol edin",'Zaman sayaçlarını kontrol edin']},
+  {t:'Motor bakımı',p:'24 ayda bir',i:['Rulmanları yenileyin','Sargıları temizleyin, gerekirse vernikleyin','Megger (izolasyon) değerini ECF-04 formuna kaydedin']}
+ ],
+ faults:[
+  {d:"24.09.2026",ckt:"Pano geneli",t:"DG7 ve DG17 BJA toprak (earth fault) alarmı",cause:"Hasarlı kablolarda toprağa kaçak.",steps:["Toprak alarmı veren devrelerin kabloları kontrol edildi.","Hasarlı kablolar bulunup izole edildi."]},
+  {d:"20.09.2026",ckt:"PLC / kumanda",t:"DG8 start almadı",cause:"Kesin neden kayıtlı değil. PLC kartlarının resetlenmesiyle düzeldi.",steps:["Start denemesinde makinenin start almadığı görüldü.","MC, BJA ve CFC panolarındaki PLC kartları resetlendi."]},
+  {d:"17.09.2026",ckt:"HT genleşme pompa motoru",t:"DG8 HT genleşme pompası buton ikaz lambası hatası",cause:"XD klemensinde 14E kablosu temas etmiyordu.",steps:["XD klemensindeki 14E kablosunun bağlantısı düzeltildi.","İkaz lambası çalışır hale getirildi, hata kalktı."]},
+  {d:"10.09.2026 – 16.09.2026",ckt:"Pano soğutma ünitesi",t:"DG2, DG15 ve DG19 BJA cooling unit / MCC fault",cause:"DG2'de F29 sigortanın yanındaki kontak geçirdiği için hata düşüyordu. DG15 ve DG19 için neden kayıtlı değil.",steps:["DG2: F29 yanındaki kontak tespit edildi, resetlenip alarm kaldırıldı.","DG15 ve DG19: MCC fault hatası düzeltildi."]},
+  {d:"23.07.2026 – 30.08.2026",ckt:"Pano soğutma ünitesi",t:"BJA pano sıcaklığı yüksek, klima alarmda (DG2, DG3, DG10, DG11, DG12)",cause:"Pano klimalarının kirlenmesi ve aşırı ortam sıcaklığı. Pano kapaklarının açık bırakılması da klimayı zorluyor.",steps:["DG2 ve DG3 klimalarının aşırı sıcaklıktan hata verdiği tespit edildi.","DG10, DG11 ve DG12 klimaları temizlendi. DG11 MCB attırıyordu, MCB kuruldu.","DG3 pano içi 62 °C ölçüldü. Klimaya hava tutulup temizlendi, sıcaklık 52 °C'ye düştü.","Pano kapakları kapalı tutulmalı."]},
+  {d:"23.07.2026",ckt:"Clean leak fuel pompa motoru",t:"DG11 clean leak pompası alarm yokken sürekli çalışıyor",cause:"High alarmı yokken K62 rölesi çekili kalıyor. 34-31 kontakları geçirdiği için sinyal DI kartının 5 nolu terminaline kadar geliyor.",steps:["BJA panosunda ölçümler yapıldı, değerler normal.","Seviye şamandırası mıknatısla çektirilip denendi.","Sinyalin SCADA'da ve DI kartında göründüğü doğrulandı.","K62 rölesinin 34-31 kontaklarının geçirdiği tespit edildi."]},
+  {d:"21.06.2026 / 20.07.2026",ckt:"PLC analog girişleri (XF105)",t:"DG9 CW temp HT jacket outlet alarmı",cause:"BJA içindeki XF105 sigortalı klemensleri yanlış konumdaydı.",steps:["DG9 shutdown sonrası alarmlar incelendi, ESM-20 modülü soğutulup resetlendi.","Ardından gelen CW temp HT jacket outlet alarmı için BJA içindeki XF105 klemensleri kontrol edildi.","Klemensler uygun konuma alındı, alarm kalktı, DG9 senkrona alındı.","21.07.2026: Bütün makinelerin BJA panolarındaki XF105 cam sigortaları söküldü."]},
+  {d:"14.06.2026 – 20.07.2026",ckt:"Yağ buharı (oil mist) separatörü",t:"PROJE: Oil Mist sürücülerinin BJA panosuna taşınması (DG1–DG21)",cause:"Sürücüler Remote modda fault'a düşüyordu. Mart 2026'da bir sürücünün içine su girip yandığı görülmüştü.",steps:["21 makinenin hepsinde Oil Mist separatör sürücüsü BJA panosunun içine taşındı.","Elektrik bağlantıları revize edildi. Orijinal tesisata dokunulmadan harici besleme sağlandı.","Sürücüler Remote modda çalıştırılıp test edildi, arıza görülmedi.","Pano içinde temizlik ve kablo düzenleme yapıldı.","Sıra: DG20 (14.06), DG16 (17.06), DG17 (18.06), DG18 (19.06), DG7 (02.07), DG8 (03.07), DG9 (05.07), DG19 (06.07), DG13 (07.07), DG14 ve DG15 (08.07), DG10 ve DG11 (09.07), DG21 (10.07), DG12 (13.07), DG6 (14.07), DG5 (15.07), DG4 (16.07), DG3 (17.07), DG2 (19.07), DG1 (20.07).","20.07: DG20'de dışarıda açıkta kalan Oil Mist kabloları için koruyucu BAX pano monte edildi."]},
+  {d:"21.01.2026 – 05.08.2026",ckt:"Pano soğutma ünitesi",t:"BJA klimalarında cooling fan fault ve ekran kartı arızası",cause:"Filtreler tozdan tıkanıp hava akışı azalıyor. BJA 14, 16, 19 ve 21'de klima ekran kartı arızalı.",steps:["DG18 cooling fan fault: filtre tıkanıklığı tespit edildi, yeni elyaf filtre kesilip değiştirildi.","16.07.2026: Bütün BJA klima filtreleri temizlendi.","05.08.2026: BJA 5, 7 ve 11 klima emişlerine filtre takıldı.","BJA 14, 16, 19 ve 21 klimaları için ekran kartı siparişi gerekiyor."]},
+  {d:"30.01.2026",ckt:"Pano geneli",t:"13 nolu BJA MCCB fault",cause:"Yardımcı kontak geçiş sağlamıyor.",steps:["Yardımcı kontak kontrol edildi, geçiş sağlamadığı tespit edildi.","Yardımcı kontak değiştirilecek."]},
+  {d:"29.01.2026",ckt:"PLC analog girişleri",t:"DG21 diff. pressure sensör fault",cause:"BJA21 panosu içinde etiketleme yanlışlıkları var.",steps:["Sensörde mA ölçüldü.","BJA21 içindeki etiket karışıklığı tespit edildi. Kayıtta iş devam ediyor olarak geçiyor."]},
+  {d:"20.12.2025",ckt:"PLC / haberleşme (A1)",t:"DG15 engine shutdown reset kalkmıyor, yardımcı ekipmanlar çalışmıyor",cause:"BJA içindeki A1 Scalance ethernet switch arızalı, haberleşme yok.",steps:["Haberleşmenin olmadığı tespit edildi.","A1 Scalance (6GK5004-1GL00-1AB2) yenisiyle değiştirildi.","Engine shutdown reset kalktı, makinedeki bütün arızalar giderildi."]}
+ ]
+}];
+const DIR=id=>'https://drive.google.com/drive/folders/'+id;
+const AQ=(n,d,t,tech,mk,pn,q)=>({tag:'AQ-'+String(n).padStart(2,'0'),d,t,tech,mk,pn,q:q||1,sh:[]});
+const EU=(tag,d,t,tech,mk,pn,sh,q)=>({tag,d,t,tech,mk,pn,q:q||1,sh:sh||[]});
+const SWRO_D={
+ parts:[
+  AQ(1,'Filter control head','AUT MG IT 293','AG/AC/MM filtre kafası','','KF 293 742'),
+  AQ(2,'Filter vessel','FRP 3040 T','30×4" dişli, alt/üst açıklık','','GOV FRP 3040 T'),
+  AQ(3,'Strainer','Bernoulli BSP DN65 (2½")','PVC, 230 V, DP+T1,T2','Bernoulli','BR BSP 65'),
+  AQ(4,'Strainer basket','Duplex Bernoulli sepet DN65','0,3 mm wedge wire, SS316','Bernoulli','BR BSK DN65-0,3W S'),
+  AQ(5,'Pump group','LCP Nano 65 mini pompa grubu','','','BR YD 64500231'),
+  AQ(6,'High pressure pump','APP16/1500 (SWRO)','Duplex/Super duplex, 43,1 kW motor','Danfoss','180X6604'),
+  AQ(7,'Pump','Pompa 6,1 m³/h','150–220 mSS, 7,5 kW, DIN flanş, SS316','','0560-316'),
+  AQ(8,'Safety valve','Emniyet ventili 1"','0–10 bar, SS316, D.dişli','','VN G HT 0110 SS'),
+  AQ(9,'Hose','Hortum 3/8" R1','SS316 DN8 × DN15, 50 cm','','HRT YB 0101'),
+  AQ(10,'Globe valve','Globe vana 1½" DN40','SS316L, dişli, 70 bar','','VN GLB 0255'),
+  AQ(11,'Globe valve','Globe vana 1" DN25','SS316, dişli, 25 bar','','VN GLB 0303'),
+  AQ(12,'Globe valve','Globe vana 1½" DN40','SS316, dişli, 25 bar','','VN GLB 0305'),
+  AQ(13,'Check valve','Disk tip çek vana DN25','SS316, 16 bar','','VN CHK DISCO SS DN025'),
+  AQ(14,'Check valve','Disk tip çek vana DN40','SS316, 16 bar','','VN CHK DISCO SS DN040'),
+  AQ(15,'Relief valve','Pop-off valf 1"','','CAT Pump','890710'),
+  AQ(16,'Pressure switch','Alçak basınç şalteri – BWRO','','Schneider','XMXA12L2135'),
+  AQ(17,'Pressure switch','Alçak basınç şalteri – SWRO','','Schneider','XMLB010A2S11'),
+  AQ(18,'Pressure switch','Yüksek basınç şalteri – BWRO','','Schneider','XMLB035A2S11'),
+  AQ(19,'Pressure switch','Yüksek basınç şalteri – SWRO','','Schneider','XMLB070D2S11'),
+  AQ(20,'Pressure gauge','Manometre 100 mm, 0–10 bar','Gliserinli, 1/2" SS, alttan','','ENS MANO 100-10 SS'),
+  AQ(21,'Pressure gauge','Manometre 100 mm, 0–100 bar','Gliserinli, 1/2" SS, alttan','','ENS MANO 100-100 SS'),
+  AQ(22,'Pressure gauge','Pano manometresi 63 mm, 0–25 bar','Gliserinli, 1/4" pirinç','','ENS MANO 63-25 PANO'),
+  AQ(23,'Dosing pump','DRP 200 dozaj pompası','5 l/h @ 8 bar, 20 W, pH/ORP','SEKO','DOZ SEKO DRP 200'),
+  AQ(24,'Dosing pump','AML 200 dozaj pompası','5 l/h @ 8 bar, 20 W, analog','SEKO','DOZ SEKO AML 200'),
+  AQ(25,'Accessory','pH/ORP bağlantı parçası','','SEKO','9900106670'),
+  AQ(26,'Calibration fluid','Kalibrasyon sıvısı pH4 / pH7','','SEKO','9900102005'),
+  AQ(27,'pH sensor','SPH-1 pH sensörü','','SEKO','9900105096'),
+  AQ(28,'Analyser','9950 çift kanal transmitter','Debi, pH/ORP, iletkenlik','+GF Signet','159001841',2),
+  AQ(29,'Relay module','9950 röle modülü','','+GF Signet','159310268',2),
+  AQ(30,'Conductivity sensor','İletkenlik sensörü 3-2839-1','0,055–100 µS/cm','+GF Signet','3-2839-1'),
+  AQ(31,'Conductivity sensor','İletkenlik sensörü 3-2841-1','10–10.000 µS/cm','+GF Signet','3-2841-1'),
+  AQ(32,'Flow transmitter','8550-3P çift kanal debi transmitteri','','+GF Signet','159 000 052'),
+  AQ(35,'PLC CPU','S7-1200 CPU 1214C AC/DC/Röle','14 DI / 10 DO','Siemens','6ES7214-1BG40-0XB0'),
+  AQ(36,'Digital I/O module','SM 1223 röle çıkışlı','16 DI / 16 DO, 24 VDC, 2 A','Siemens','6ES7223-1PL32-0XB0'),
+  AQ(37,'Binary input module','SM 1221','16 DI, 24 VDC','Siemens','6ES7221-1BH32-0XB0'),
+  AQ(38,'Binary input module','SM 1221','8 DI, 24 VDC','Siemens','6ES7221-1BF32-0XB0'),
+  AQ(39,'Power supply','SITOP power 5 A','24 VDC','Siemens','6EP1333-1LB00'),
+  AQ(40,'HMI panel','KTP700 Basic PN','7" dokunmatik','Siemens','6AV2123-2GB03-0AX0'),
+  AQ(41,'Frequency converter','FRN0085E2E-4E','45 kW, 3 faz','Fuji Electric','FRN0085E2E-4E'),
+  AQ(42,'Membrane','CPA3 8040 (BWRO)','Yüksek basınç, 8"×40"','Hydranautics','CPA3-8040'),
+  AQ(43,'Membrane','SWC5 MAX 8040 (SWRO)','Deniz suyu, 440 ft²','Hydranautics','SWC5 MAX'),
+  EU('-QA','Load breaker','KG32B','32 A, 3×380 V + N + PE','Kraus & Naimer','KG32B',['E7']),
+  EU('-G1','Power supply','24 VDC güç kaynağı','1,3 A','Siemens','6EP1331-1SH03',['E7']),
+  EU('-SSR1','Level relay','SSRC01 seviye rölesi','Üretim tankı seviyesi','Entes','SSRC01',['E7']),
+  EU('-Q1','Manual motor starter','GV2 ME14','6 … 10 A','Schneider','GV2ME14',['E8']),
+  EU('-Q2','Manual motor starter','GV2 ME10','4 … 6.3 A','Schneider','GV2ME10',['E8']),
+  EU('-Q1/Q2','Auxiliary contact','GVAE11','1NO + 1NC','Schneider','GVAE11',['E8'],2),
+  EU('-K1','Contactor','LP1K0910BD','24VDC, 9A','Schneider','LP1K0910BD',['E10']),
+  EU('-K2','Contactor','LP1K0610BD','24VDC, 6A','Schneider','LP1K0610BD',['E8']),
+  EU('-A1','PLC CPU','LOGO! 8DI/4DQ','8 giriş / 4 çıkış','Siemens','6ED1052-1CC01-0BA8',['E9','E10']),
+  EU('-R1','Auxiliary relay','700-HC24A2-3-4L','4P röle (soket 700-HN104)','Allen-Bradley','700-HC24A2-3-4L',['E10']),
+  EU('-R2…R4','Auxiliary relay','700-HP32Z24','24 VDC, 8 A, 2P (soket 700-HN123, LED modül 700-ADL1R)','Allen-Bradley','700-HP32Z24',['E9','E10'],3),
+  EU('-S1','Selector switch','0-1 seçici (Sistem otomatik)','','Schneider','XB7-ND21',['E9']),
+  EU('-S2','Selector switch','0-1 seçici (YBP start)','','Schneider','XB7-ND21P',['E10']),
+  EU('-S3','Selector switch','Anahtarlı 0-1 seçici (kimyasal pompa start)','','Schneider','XB7-NG21',['E8']),
+  EU('-S8','Push button','Siyah buton (Arıza reset)','','Schneider','XB7-NA21',['E9']),
+  EU('-S9','Emergency stop','Acil stop butonu','','Schneider','XB7-NS8442',['E9']),
+  EU('-H1…H3','Lamp','Sinyal lambası 220 VAC (R-S-T)','','Schneider','XB7EV04MP',['E7'],3),
+  EU('-H4/H5','Lamp','Kırmızı lamba (YBP / kimyasal pompa arıza)','24 V','Schneider','XB7EV04BP',['E11'],2),
+  EU('-H6/H7','Lamp','Yeşil lamba (YBP / kimyasal pompa çalışıyor)','24 V','Schneider','XB7EV03BP',['E11'],2),
+  EU('-H8','Buzzer','AD17-SM','24 V AC/DC','Tayee','AD17-SM',['E10'])
+ ],
+ feeders:[
+  {sh:'',n:'SWRO yüksek basınç pompası (Aquamatch)',kw:'43,1 kW',pg:'',dev:[{tag:'AQ-06',t:'Danfoss APP16/1500'},{tag:'AQ-41',t:'Fuji FRN0085E2E-4E'},{tag:'AQ-17',t:'XMLB010A2S11'},{tag:'AQ-19',t:'XMLB070D2S11'}],note:['Pompa 45 kW Fuji frekans konvertörüyle sürülüyor. Önce konvertör ekranındaki arıza kodunu okuyun.','PLC (S7-1200) ile konvertör arasındaki haberleşmeyi kontrol edin. 17.11.2025\'te pompa haberleşme hatası yüzünden devreye girmemişti.','Alçak basınç şalteri (AQ-17) ve yüksek basınç şalteri (AQ-19) durumuna bakın. Alçak basınçta önce kartuş filtreleri ve besleme pompasını kontrol edin.','Sistem sadece manuelde çalışıyorsa KTP700 ekranından otomatik modu kontrol edin (07.12.2025 kaydı).']},
+  {sh:'',n:'Osmos besleme (feed water) pompası 1 – 4. ambar',kw:'',pg:'',dev:[],note:['Termik ayarı 14 A (28.01.2026\'da ayarlandı). Normal çalışma basıncı 7 bar.','Termik atıyorsa önce kontaktör kontaklarını ve kablo sıkılığını kontrol edin. Ocak 2026\'da kontaktör kontağı yanmıştı, bir kez de kablolar gevşekti.','Motor sargılarını ve akımı ölçüp etiket değeriyle karşılaştırın.']},
+  {sh:'E8',n:'Eurosan RO 5 SL · Yüksek basınç pompası (YBP)',kw:'4 kW',pg:8,dev:[{tag:'-Q1',t:'GV2 ME14',tech:'6 … 10 A'},{tag:'-K1',t:'LP1K0910BD',tech:'24VDC, 9A'}]},
+  {sh:'E8',n:'Eurosan RO 5 SL · Kimyasal yıkama pompası',kw:'1,85 kW',pg:8,dev:[{tag:'-Q2',t:'GV2 ME10',tech:'4 … 6.3 A'},{tag:'-K2',t:'LP1K0610BD',tech:'24VDC, 6A'}]},
+  {sh:'E8',n:'Eurosan RO 5 SL · Dozaj pompaları (DP1, DP2, ORP kontrollü DP3)',kw:'0,1 kW',pg:8,dev:[],note:['Dozaj pompaları 220 VAC ile besleniyor. Kimyasal tank seviyelerini kontrol edin.','Pompa çalışıyor ama seviye düşmüyorsa emişteki havayı alın, hortum ve valfleri kontrol edin.']},
+  {sh:'E10',n:'Eurosan RO 5 SL · Giriş ve flusaj vanaları',kw:'24 VDC',pg:10,dev:[{tag:'-A1',t:'LOGO! 8DI/4DQ'}],note:['LOGO! çıkışları: Q1 YBP, Q2 giriş vanası, Q3 flusaj vanası, Q4 buzzer.','Giriş vanası açılmıyorsa bobini ve elektrik bağlantısını kontrol edin, gerekirse vanayı söküp temizleyin.','Depo dolunca (üst seviye) yaklaşık 30 sn flusaj yapılır, sonra sistem beklemeye geçer.']}
+ ],
+ groups:[
+  {n:'Kapak ve içindekiler',d:'EUROSAN 5 SL · Bilgi Otomasyon · 2016',p0:1,p1:2},
+  {n:'Malzeme listesi',d:'Etiket, adet, marka ve referans numaraları',p0:3,p1:5},
+  {n:'Pano görünüşü',d:'Ön kapak buton ve lamba yerleşimi',p0:6,p1:6},
+  {n:'Enerji girişi',d:'3×380 V AC + N + PE, QA 32 A yük ayırıcı, 24 VDC besleme',p0:7,p1:7},
+  {n:'Pompa güç devreleri',d:'YBP 4 kW, kimyasal yıkama pompası 1,85 kW, dozaj pompaları',p0:8,p1:8},
+  {n:'Dijital girişler I1–I8',d:'Yüksek/düşük basınç şalteri, kum ve karbon filtre ters yıkama sinyali, otomatik, reset, acil stop, YBP arıza',p0:9,p1:9},
+  {n:'Dijital çıkışlar Q1–Q4',d:'YBP, giriş vanası, flusaj vanası, buzzer',p0:10,p1:10},
+  {n:'Sinyal lambaları ve vanalar',d:'Arıza / çalışıyor lambaları, kum ve karbon filtre ters yıkama vanaları',p0:11,p1:11},
+  {n:'Klemens bağlantıları',d:'X1 (enerji), XM (motorlar), XS (sinyaller)',p0:12,p1:14}
+ ],
+ pg:{E7:7,E8:8,E9:9,E10:10,E11:11}
+};
+const SWRO_FAULTS=[
+ {d:"24.09.2026",ckt:"Pano geneli",t:"6. ambar ozmoz sistemi enerjisiz bırakıldı",cause:"Arıza değil. İşletme talimatıyla yapıldı.",steps:["İşletme talimatıyla 6. ambar ozmoz sisteminin enerjisi kesildi."]},
+ {d:"03.09.2026",ckt:"Konteyner aydınlatması",t:"Osmos konteynerinde 2 armatür yanmıyor",cause:"Kayıtta belirtilmemiş.",steps:["Yanmayan 2 armatür onarıldı."]},
+ {d:"22.08.2026",ckt:"Konteyner havalandırması",t:"Reverse osmosis konteyner fanı kopmuş",cause:"Fan korozyondan çürüyüp kopmuş.",steps:["Fanın enerjisi kesildi, EKED uygulandı.","Kayıtta fan değişimi henüz geçmiyor."]},
+ {d:"28.07.2026 – 29.07.2026",ckt:"Konteyner aydınlatması",t:"SWRO2 üstü aydınlatma çalışması",cause:"Arıza değil. Aydınlatma tesisatı çalışması.",steps:["SWRO2 üstü aydınlatma çalışmasına başlandı.","Ertesi gün devam edileceği kaydedildi."]},
+ {d:"26.07.2026",ckt:"SWRO besleme (feed) pompası",t:"SWRO2 eksiklikleri tespit edildi, SWRO1 alarmda",cause:"SWRO1 ile karşılaştırınca SWRO2'de eksikler görüldü.",steps:["SWRO2 motor pompasında eksik olduğu görüldü.","SWRO2 feed pompasının PTC'si bağlı değildi.","Filtre çıkışındaki proses dozaj hortumları eksikti.","Elektriksel olarak PTC dışında sorun görülmedi.","Aynı gün SWRO1 alarm verdi, kontrol istendi."]},
+ {d:"30.03.2026",ckt:"UV ünitesi",t:"UV sistemine ait kart Türkiye'ye gönderildi",cause:"Kayıtta belirtilmemiş.",steps:["UV sistemine ait kart paketlenip Türkiye'ye gönderilmek üzere teslim edildi."]},
+ {d:"27.01.2026 – 28.01.2026",ckt:"Osmos besleme (feed water) pompası 1 – 4. ambar",t:"1 nolu osmos sistemi feed water pump 1 çalışmıyor",cause:"Pompa kontaktörünün kontağı yanmış.",steps:["Motor bağlantıları ayrıldı, sargılar ölçüldü, sorun yok.","Kontaktör değiştirildi, sistem işletme ekibiyle devreye alındı.","7 bar çalışma basıncında akım ölçüldü, etiket değerlerine uygun.","Termik ayarı 14 A yapıldı, ertesi sabah pompa kontrol edildi."]},
+ {d:"20.01.2026",ckt:"SWRO besleme (feed) pompası",t:"4. ambar SWRO deniz suyu pompa motoru termik attırıyor",cause:"Kontaktör kabloları gevşekti.",steps:["Kontaktör kabloları sıkıldı.","Motor start edildi, akım ölçüldü, normal."]},
+ {d:"09.01.2026",ckt:"SWRO besleme (feed) pompası",t:"SWRO feed pompası devrede değil",cause:"Arıza değil. İşletme ekibi pompayı devreye almamış.",steps:["Durum kontrol edildi, işletme tarafından bilgi alındı."]},
+ {d:"26.12.2025",ckt:"Eurosan RO 5 SL · Giriş ve flusaj vanaları",t:"4. ambardaki reverse osmos ters yıkama yapmıyor",cause:"Kayıtta belirtilmemiş. Sonuç yazılmamış.",steps:["Ters yıkama yapmama sorunu için çalışma başlatıldı, kayıtta devam ediyor olarak geçiyor.","Kontrol için: kum/karbon filtre ters yıkama sinyali (I3, I7), vanalar ve LOGO! çıkışları (Eurosan pano projesi s.9–11)."]},
+ {d:"07.12.2025",ckt:"SWRO yüksek basınç pompası (Aquamatch)",t:"Sea water reverse osmosis sadece manuelde çalışıyor",cause:"Sistem otomatik modda değildi.",steps:["Otomatik mod ayarlandı.","Sistem devreye alındı."]},
+ {d:"17.11.2025",ckt:"SWRO yüksek basınç pompası (Aquamatch)",t:"SWRO high pressure pump devreye girmiyor",cause:"Haberleşme hatası.",steps:["Pompa haberleşmesi sağlandı.","SWRO devreye alındı."]}
+];
+const SWRO={
+ id:'swro',code:'SWRO',name:'Ters ozmoz (SWRO)',
+ sub:'Deniz suyu arıtma · Aquamatch ASW (SWRO + BWRO) · Eurosan RO 5 SL',
+ loc:'KPS16',
+ specs:['Danfoss APP16 · 43,1 kW','Fuji 45 kW sürücü','Siemens S7-1200 / LOGO!','Eurosan 5 m³/h'],
+ data:SWRO_D,
+ kpis:()=>[[2,'RO sistemi'],[SWRO_D.parts.length,'parça kalemi'],[SWRO_FAULTS.length,'arıza kaydı']],
+ pagesTitle:'Eurosan pano projesi',pagesNote:'22 Eurosan · PANO PROJESİ.PDF (14 sayfa) içinde neyin hangi sayfada olduğu.',
+ bakimSrc:'Kaynak: Eurosan ters ozmoz kılavuzu, Aquamatch ASW kılavuzu ve Reverse Ozmoz Bakımları dokümanı. Kimyasal yıkamayı üretici veya yetkili servis gözetiminde yapın.',
+ docs:[
+  {h:'Aquamatch (09 AQUAMATCH)'},
+  {k:'PDF',t:'ASW serisi ters ozmoz kılavuzu',s:'İngilizce · işletme, bakım, arıza tablosu',u:DRV('188g8SpEFLryGg37KRXtJ44S_wvz3-dpr')},
+  {k:'PDF',t:'KPS16 yedek parça listesi',s:'Pompa, şalter, PLC, membran yedekleri',u:DRV('1an4q4fMbh_9bSsbnTIPd5OgpMW_jp8RA')},
+  {k:'PDF',t:'KK_RO_0004 TFK / TFM / TFX',s:'Teknik doküman',u:DRV('1SqFwje-nVWIllJMjgzQvvoodCHWhoMr6')},
+  {k:'DİR',t:'09 AQUAMATCH klasörü',s:'Drive',u:DIR('1IJtDnTlt9ExqLDnEIaSYaCtPIh5ibBhu')},
+  {h:'Eurosan (22 EUROSAN-REVERSE OSMOS)'},
+  {k:'PDF',t:'Ters ozmoz kullanma kılavuzu',s:'RO 5 SL · çalıştırma, alarmlar, arıza tablosu',u:DRV('1lkixIQF4eRALOieDWU2WuxvzWRJwOtIt')},
+  {k:'PDF',t:'Pano projesi',s:'14 sayfa · güç, LOGO! giriş/çıkış, klemens',u:DRV('1L3-Uu980t8_O9c7QZWa5kPIdl3ukyLb2')},
+  {k:'PDF',t:'Kimyasal yıkama',s:'Membran CIP talimatı',u:DRV('1M3RIceITCO2AKK1azGTXfx0GmlAqIeR9')},
+  {k:'PDF',t:'Otomatik kum filtreleri kılavuzu',s:'',u:DRV('19RiX9rJetLjfjq59ZumE5PY2IxVlBLWk')},
+  {k:'PDF',t:'Otomatik aktif karbon filtreleri kılavuzu',s:'',u:DRV('1t39z9bADKAKG_ytM89DiBntvOMp9FQHx')},
+  {k:'PDF',t:'Ultraviyole kullanma kılavuzu',s:'',u:DRV('1FDj9XPyJmhAktpjULNnGCE59Iv_htOxa')},
+  {k:'DİR',t:'22 EUROSAN-REVERSE OSMOS klasörü',s:'Drive',u:DIR('11ij4xlZmghnWpJ2sCxAiUrXThmP_O3IH')},
+  {h:'Diğer tesislerden (Eurotech, KPS22 / KPS23)'},
+  {k:'DOC',t:'Reverse Ozmoz Bakımları',s:'Bakım periyotları · klor, kum, karbon, membran, kartuş',u:DRV('1N7RwQo-OWIx1pqx-A-ugg_AFU7ZcWOJJ')},
+  {k:'PDF',t:'KPS22 Reverse Osmosis System Manual',s:'İngilizce',u:DRV('1zKy_uWdvVYn4drrRdaKv_u6DGFpLQoyO')},
+  {k:'PDF',t:'KPS22 yedek malzeme listesi',s:'',u:DRV('1daHTD5uYbHM6lOaVwpf3jfFwipsV5Qnc')},
+  {k:'PDF',t:'CR 10-12 yüksek basınç pompası',s:'Datasheet',u:DRV('1wnDXpO3uVhInKuj69pSGBMENpaFQ2uYw')},
+  {k:'PDF',t:'KP 5 yüksek basınç / KP 35 alçak basınç şalteri',s:'Datasheet',u:DRV('1PRlyeeyhV9820bhpBs4mrtvHpnt33vBN')},
+  {k:'XLS',t:'KPS 23 Reverse Osmos',s:'Tablo',u:DRV('1kShY6XJqoFwiTcusytU8mWL0E5WF9HJ-')},
+  {k:'DİR',t:'3-23 Eurotech RO klasörü',s:'TR / ENG kılavuzlar, datasheetler',u:DIR('1AUmyNsYjxgqxnRfwJjWoq7asof7UNnXn')},
+  {k:'DİR',t:'Reverse Osmos klasörü',s:'Kum/karbon filtre valfi, KPS 23 tablosu',u:DIR('1So4dOV9SIZD3sXgWCQs_mTMR3i9ZY9oK')}
+ ],
+ bakim:[
+  {t:'Her vardiya / günlük',p:'Günlük',i:['Ürün ve atık debileri, basınçlar, giriş suyu sıcaklığı, giriş ve ürün iletkenliği kaydedilsin','Kum ve aktif karbon filtrelerinin her gün ters yıkama yaptığını kontrol edin. Ters yıkama bitene kadar RO durmalı','Giriş basıncı en az 3 bar olmalı. Eurosan ünitesinde işletme basıncı en fazla 16 bar','Borularda kaçak var mı bakın. Kaçak varsa sistemi durdurun']},
+  {t:'Haftalık kontrol',p:'Haftalık',i:['Kartuş filtre giriş-çıkış fark basıncı','Pompalar, vanalar ve motorlar düzgün çalışıyor mu','Basınçlı hava hattında birikmiş suyu boşaltın','Alarm lambalarını kontrol edin, yanmayanları değiştirin']},
+  {t:'Kartuş filtre değişimi',p:'Ayda bir',i:['Kartuşları en geç 25–30 günde bir değiştirin','Fark basıncı 15 psi (~1 bar) olunca beklemeden değiştirin','Kartuş geç değişirse üretim düşer, alçak basınç alarmı gelir ve bakteri riski artar']},
+  {t:'Aylık kontrol',p:'Ayda bir',i:['Debimetreler, analizörler (iletkenlik, pH/ORP)','Basınç ve sıcaklık şalterleri','Hattaki göstergeler ve manometreler']},
+  {t:'Membran kimyasal yıkama (CIP)',p:'6–8 ayda bir',i:['Üretim düştüğünde veya membranlar arası fark basınç arttığında yapılır','Yıkamadan önce kartuşların temiz olduğunu kontrol edin','Üretici veya yetkili servis gözetiminde yapılmalı']},
+  {t:'Aktif karbon medyası',p:'6 ayda bir',i:['Aktif karbon filtre medyasını en geç 6 ayda bir değiştirin']},
+  {t:'Pompa servisi',p:'Yılda bir',i:['Besleme, yüksek basınç, ürün suyu ve CIP pompaları yetkili serviste kontrol ve bakımdan geçmeli','Pompa ve motorların sabitlemesi ve hizası kontrol edilmeli']},
+  {t:'Membran ve kum medyası değişimi',p:'2–4 yılda bir',i:['RO membranları 2–3 yılda bir (ürün iletkenliği yükselince)','Kum filtresi medyası 3–4 yılda bir','Yedekte 1 set CPA3 (BWRO) ve 1 set SWC5 MAX (SWRO) membran tutulması tavsiye ediliyor']},
+  {t:'Uzun duruş',p:'1 haftadan uzun',i:['1 haftadan uzun duruşta membranlar koruyucu solüsyonla korunmalı','Daha kısa duruşlarda sistem her gün en az 1 saat çalıştırılmalı']}
+ ],
+ faults:SWRO_FAULTS
+};
+M.push(SWRO);
+const TR={'Manual motor starter':'Motor koruma şalteri','Contactor':'Kontaktör','Auxiliary relay':'Yardımcı röle','Miniature circuit breaker':'Otomatik sigorta','Earth leakage protection':'Kaçak akım korumalı sigorta','Residual current circuit breaker':'Kaçak akım rölesi','Transformer':'Trafo','Switch':'Ana şalter','Feed-through terminal':'Klemens','Disconnect terminal':'Ayırmalı klemens','Fuse terminal':'Sigortalı klemens','4-conductor terminal strip':'4 iletkenli klemens','Binary input module':'PLC dijital giriş kartı','Binary output module':'PLC dijital çıkış kartı','Analogue input module':'PLC analog giriş kartı','Analogue output module':'PLC analog çıkış kartı','ET 200M Interface':'ET 200M arayüz modülü','Ethernet switch':'Ethernet switch','Connector':'Konnektör','Varioface':'Röle arayüz modülü','Contact block':'Buton kontak bloğu','Contact block holder':'Buton / kontak bloğu','Converter':'24 VDC konvertör','Supervision relay':'İzleme rölesi','Cooling unit':'Pano soğutucu','Cubicle':'Pano gövdesi','Earthing bar':'Topraklama barası','Female insert':'Konnektör soketi','Front view':'Konnektör çerçevesi','Locking element':'Kilit elemanı','Lamp':'Lamba','Outlet':'Priz','Repeater power supply':'Ex izolatör / besleyici','Safety relay':'Emniyet rölesi','Switch-Position Indicator':'Konum göstergesi','Temperature sensor':'Sıcaklık sensörü (PT100)','Modbus TCP/Modbus RTU/ASCII gateway':'Modbus gateway','Filter control head':'Filtre kontrol kafası','Filter vessel':'Filtre gövdesi','Strainer':'Süzgeç','Strainer basket':'Süzgeç sepeti','Pump group':'Pompa grubu','High pressure pump':'Yüksek basınç pompası','Pump':'Pompa','Safety valve':'Emniyet ventili','Hose':'Hortum','Globe valve':'Globe vana','Check valve':'Çek vana','Relief valve':'Tahliye (pop-off) valfi','Pressure switch':'Basınç şalteri','Pressure gauge':'Manometre','Dosing pump':'Dozaj pompası','Accessory':'Aksesuar','Calibration fluid':'Kalibrasyon sıvısı','pH sensor':'pH sensörü','Analyser':'Analizör / transmitter','Relay module':'Röle modülü','Conductivity sensor':'İletkenlik sensörü','Flow transmitter':'Debi transmitteri','PLC CPU':'PLC CPU','Digital I/O module':'PLC dijital giriş/çıkış kartı','Power supply':'Güç kaynağı','HMI panel':'Operatör paneli (HMI)','Frequency converter':'Frekans konvertörü','Membrane':'Membran','Load breaker':'Yük ayırıcı şalter','Level relay':'Seviye rölesi','Auxiliary contact':'Yardımcı kontak','Selector switch':'Seçici anahtar','Push button':'Buton','Emergency stop':'Acil stop butonu','Buzzer':'Sesli ikaz (buzzer)'};
+const CAT=[['Tümü',()=>1],['Şalter & sigorta',p=>/breaker|starter|leakage|^Switch$|Pressure switch/.test(p.d)],['Kontaktör & röle',p=>/Contactor|relay/i.test(p.d)],['PLC & haberleşme',p=>/module|Interface|Ethernet|Modbus|Varioface|Converter|Repeater|PLC|HMI|Power supply|Frequency/.test(p.d)||/^-A1\d\d\.1$/.test(p.tag)],['Klemens & konnektör',p=>/terminal|insert|Locking|Front view|Earthing|^Connector$/.test(p.d)],['Diğer',p=>!/breaker|starter|leakage|^Switch$|Pressure switch|Contactor|relay|module|Interface|Ethernet|Modbus|Varioface|Converter|Repeater|PLC|HMI|Power supply|Frequency|terminal|insert|Locking|Front view|Earthing|Connector/i.test(p.d)]];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tr=d=>TR[d]||d;
+const low=s=>String(s).toLocaleLowerCase('tr');
+let cur=M[0],cat='Tümü';
+const RK={Q:0,F:1,K:2,T:3};
+function setData(d){D=d;sheetPg={};D.feeders.forEach(f=>{sheetPg[f.sh]=f.pg;f.dev.sort((a,b)=>(RK[a.tag[1]]??9)-(RK[b.tag[1]]??9)||a.tag.localeCompare(b.tag,'en',{numeric:true}))});byTag=Object.fromEntries(D.parts.map(p=>[p.tag,p]))}
+function pageOf(sh){return D.pg[sh]||''}
+function steps(f){
+ const s=[],q=f.dev.filter(d=>/^-Q/.test(d.tag)),fz=f.dev.filter(d=>/^-F/.test(d.tag)),k=f.dev.filter(d=>/^-K/.test(d.tag)&&/^(LC1|LP1)/.test(d.t)),r=f.dev.filter(d=>/^-K/.test(d.tag)&&/^RXM/.test(d.t));
+ q.forEach(d=>{
+  if(/GV/.test(d.t))s.push(`Motor koruma şalteri <span class="code">${esc(d.tag)}</span> (${esc(d.t)}, ayar ${esc(d.tech)}) TRIP konumunda mı bakın. Ayarın motor etiketindeki nominal akıma uygun olduğunu kontrol edin.`);
+  else s.push(`Koruma <span class="code">${esc(d.tag)}</span> (${esc(d.t)}) açık mı bakın.${/30mA/.test(d.t)?' Kaçak akım nedeniyle atıyorsa devrede izolasyon hatası arayın.':''}`);
+ });
+ fz.forEach(d=>s.push(`Sigorta <span class="code">${esc(d.tag)}</span> (${esc(d.t)}) açık mı bakın.${/Vigi|30mA/.test(d.t+d.tech)?' Kaçak akımlıysa test butonuyla deneyin. Tekrar atıyorsa devrede izolasyon hatası arayın.':''}`));
+ if(q.some(d=>/GV/.test(d.t)))s.push('Şalteri bir kez resetleyin. Tekrar atarsa motoru ve kabloyu megger ile ölçün, mekanik sıkışma olup olmadığını kontrol edin.');
+ k.forEach(d=>{const c=(d.tech.match(/\d+\s?V(AC|DC)/)||[''])[0].replace(/(\d)V/,'$1 V');s.push(`Kontaktör <span class="code">${esc(d.tag)}</span> (${esc(d.t)}) çekiyor mu kontrol edin. Bobin gerilimi: <b>${esc(c)}</b>.`)});
+ r.forEach(d=>s.push(`Yardımcı röle <span class="code">${esc(d.tag)}</span> (${esc(d.t)}, ${esc(d.tech)}) konumunu kontrol edin.`));
+ const other=[...new Set(f.dev.flatMap(d=>(byTag[d.tag]?.sh||[]).filter(x=>x!==f.sh)))].sort();
+ if(other.length)s.push('Kumanda ve PLC sinyalleri için çizim sayfaları: '+other.map(x=>`${esc(x)} (PDF s.${esc(pageOf(x))})`).join(', ')+'.');
+ return s;
+}
+function feeders(){
+ const q=low($('#qd').value.trim());
+ const r=D.feeders.filter(f=>!q||low([f.n,f.sh,f.kw,...(f.note||[]),...f.dev.flatMap(d=>[d.tag,d.t,tr(byTag[d.tag]?.d)])].join(' ')).includes(q));
+ $('#feeders').innerHTML=r.length?r.map(f=>{const st=f.note?f.note.map(esc).concat(steps(f)):steps(f);const mt=[f.sh&&'Çizim '+f.sh,f.pg&&'PDF sayfa '+f.pg,f.kw].filter(Boolean).map(esc).join(' · ');return `<details class="f"><summary><div class="meta">${mt}</div><h3>${esc(f.n)}</h3>${f.dev.map(d=>`<div class="dev"><span class="code">${esc(d.tag)}</span><span>${esc(tr(byTag[d.tag]?.d))}</span><span>${esc(d.t)}</span></div>`).join('')}</summary><div class="body">${st.length?`<b>Çalışmıyorsa kontrol sırası</b><ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>Bu devre için ayrı bir koruma elemanı listelenmemiş. Çizim ${esc(f.sh)} (PDF sayfa ${esc(f.pg)}) üzerinden kontrol edin.</p>`}</div></details>`}).join(''):'<p class="empty">Eşleşen devre yok.</p>';
+}
+function parts(){
+ const q=low($('#qp').value.trim()),fn=CAT.find(c=>c[0]===cat)[1],ed=isEd();
+ const r=D.parts.filter(p=>fn(p)&&(!q||low([p.tag,p.d,tr(p.d),p.t,p.tech,p.mk,p.pn,...(p.sh||[])].join(' ')).includes(q)));
+ $('#pcount').innerHTML=esc(r.length+' kalem')+(ed?' <button class="addb" type="button" data-act="newp">+ Parça ekle</button>':'');
+ $('#parts').innerHTML=r.length?r.map(p=>`<div class="part"><div class="r1"><span class="code">${esc(p.tag)}</span><b>${esc(tr(p.d))}</b>${p.q>1?`<span class="m">× ${esc(p.q)}</span>`:''}${ed&&p.id?`<button class="edb" type="button" data-act="editp" data-id="${esc(p.id)}">Düzenle</button>`:''}</div><div class="t">${esc(p.t)}${p.tech?' · '+esc(p.tech):''}</div><div class="m">${esc(p.mk)}${(p.sh||[]).length?' · çizim '+p.sh.map(s=>`${esc(s)}${pageOf(s)?` (s.${esc(pageOf(s))})`:''}`).join(', '):''}</div>${p.pn?`<div class="pn"><code>${esc(p.pn)}</code><button type="button" data-pn="${esc(p.pn)}">Kopyala</button></div>`:''}</div>`).join(''):'<p class="empty">Eşleşen parça yok.</p>';
+}
+function faults(){
+ const q=low($('#qf').value.trim()),all=getFaults(),ed=isEd();
+ const r=all.filter(x=>!q||low(JSON.stringify(x)).includes(q));
+ const add=ed?'<button class="btn" type="button" data-act="newf" style="margin:0 0 12px">+ Yeni arıza kaydı</button>':'';
+ $('#faults').innerHTML=add+(all.length===0?'<div class="card empty"><h2 style="color:var(--ink)">Henüz kayıt yok</h2><p>Bu pano için kayıtlı arıza bulunmuyor. Arıza yaşarsanız <b>Bildir</b> sekmesinden bildirin.</p></div>':(r.length?r.map(x=>`<details class="f${x.status==='Açık'?' open-f':''}"><summary><div class="meta">${esc(x.d)} · ${esc(x.ckt)}${x.status==='Açık'?' · <span class="st">AÇIK</span>':''}</div><h3>${esc(x.t)}</h3></summary><div class="body">${x.cause?`<p><b>Neden:</b> ${esc(x.cause)}</p>`:''}${(x.steps||[]).length?`<b>Yapılanlar</b><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${ed&&x.id?`<button class="edb" type="button" data-act="editf" data-id="${esc(x.id)}">Düzenle / sil</button>`:''}${x.by?`<p class="note">Son düzenleyen: ${esc(x.by)}</p>`:''}</div></details>`).join(''):'<p class="empty">Eşleşen arıza yok.</p>'));
+}
+function render(){
+ $('#msel').innerHTML=M.map(m=>`<option value="${esc(m.id)}">${esc((m.loc?m.loc+' · ':'')+m.code)}</option>`).join('');
+ setData(curData());$('#msel').value=cur.id;authUI();
+ $('#code').textContent=cur.code;$('#name').textContent=cur.name;$('#sub').textContent=cur.sub;
+ $('#specs').innerHTML=cur.specs.map(s=>`<span>${esc(s)}</span>`).join('');
+ $('#kpis').innerHTML=cur.kpis().map(([b,s])=>[s==='parça kalemi'?D.parts.length:s==='arıza kaydı'?getFaults().length:b,s]).map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#docs').innerHTML=cur.docs.map(d=>d.h?`<h3 class="dh">${esc(d.h)}</h3>`:`<a class="doc" href="${esc(d.u)}" target="_blank" rel="noopener"><span class="ico">${esc(d.k)}</span><div>${esc(d.t)}${d.s?`<small>${esc(d.s)}</small>`:''}</div><span class="go">›</span></a>`).join('');
+ $('#bakim').innerHTML=cur.bakim.map(b=>`<h3>${esc(b.t)}<span class="per">${esc(b.p)}</span></h3><ul>${(b.i||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('')+`<p class="note">${esc(cur.bakimSrc)}</p>`;
+ $('#pgt').textContent=cur.pagesTitle;$('#pgn').textContent=cur.pagesNote;
+ $('#pages').innerHTML=D.groups.map(g=>`<div class="pg"><b>${esc(g.n)}</b><small>${esc(g.d)}</small><em>s. ${esc(g.p0)}${g.p1!==g.p0?'–'+esc(g.p1):''}</em></div>`).join('');
+ $('#pchips').innerHTML=CAT.map(([c])=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+ $('#ckt').innerHTML=['Pano geneli / bilmiyorum',...D.feeders.map(f=>f.n)].map(n=>`<option>${esc(n)}</option>`).join('');
+ feeders();parts();faults();
+ layoutRender();
+}
+function go(t){
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ document.body.classList.toggle('mini',t!=='ozet');
+ scrollTo(0,0);
+ if(typeof EDIT!=='undefined'&&EDIT.on&&EDIT.panel==='ekle')panel();
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.t)));
+$('#qd').addEventListener('input',feeders);
+$('#qp').addEventListener('input',parts);
+$('#qf').addEventListener('input',faults);
+$('#pchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#pchips button').forEach(x=>x.setAttribute('aria-pressed',x===b));parts()});
+$('#parts').addEventListener('click',async e=>{const b=e.target.closest('button[data-pn]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.pn);b.textContent='Kopyalandı'}catch(_){b.textContent='Elle seçin'}setTimeout(()=>b.textContent='Kopyala',1500)});
+$('#frm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const t=`ARIZA BİLDİRİMİ\nPano: KPS16 ${cur.code} ${cur.name}\nDevre: ${$('#ckt').value}\nBildiren: ${$('#who').value}\nAlarm: ${$('#alarm').value||'-'}\nDurum: ${$('#lvl').value}\nAçıklama: ${$('#what').value}`;
+ $('#msg').textContent=t;$('#wa').href='https://wa.me/?text='+encodeURIComponent(t);$('#out').style.display='block';$('#svb').style.display=isEd()?'block':'none';
+});
+$('#cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#msg').textContent);e.target.textContent='Kopyalandı'}catch(_){e.target.textContent='Kopyalanamadı, metni elle seçin'}});
+$('#msel').addEventListener('change',e=>{if(EDIT.on){if(EDIT.dirty&&!confirm('Kaydedilmemiş değişiklikler kaybolacak. Başka makineye geçilsin mi?')){e.target.value=cur.id;return}EDIT.dirty=false;edToggle(false)}location.hash=e.target.value});
+function fromHash(){const m=M.find(x=>x.id===location.hash.slice(1));if(m&&m!==cur){cur=m;cat='Tümü';$('#qd').value=$('#qp').value=$('#qf').value='';render();go('ozet')}}
+addEventListener('hashchange',fromHash);
+/* ---------- Düzenleme (Firebase) ---------- */
+const FB_CONFIG={apiKey:"AIzaSyDZaI7V5YoIptMY15ITpU6_V3y5P0qKxPM",authDomain:"kps16-makine-karti.firebaseapp.com",projectId:"kps16-makine-karti",storageBucket:"kps16-makine-karti.firebasestorage.app",messagingSenderId:"894953585436",appId:"1:894953585436:web:75f69e77740148a90e18d9"};
+const EDITORS=['onurristik@gmail.com'];
+let LAYS_SEEN=false;
+const DB={on:false,user:null,faults:{},parts:{},ready:false,db:null,auth:null};
+const isEd=()=>!!(DB.user&&EDITORS.includes(String(DB.user.email||'').toLowerCase()));
+function getFaults(){const f=DB.faults[cur.id];return f&&f.length?f:cur.faults}
+function getParts(){const p=DB.parts[cur.id];return p&&p.length?p:cur.data.parts}
+function curData(){const p=DB.parts[cur.id];return p&&p.length?Object.assign({},cur.data,{parts:p}):cur.data}
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function fbInit(){
+ if(!FB_CONFIG){authUI();return}
+ try{
+  const v='10.12.2',b='https://www.gstatic.com/firebasejs/'+v+'/';
+  await loadScript(b+'firebase-app-compat.js');
+  await Promise.all([loadScript(b+'firebase-auth-compat.js'),loadScript(b+'firebase-firestore-compat.js')]);
+  firebase.initializeApp(FB_CONFIG);DB.auth=firebase.auth();DB.db=firebase.firestore();DB.on=true;
+  DB.auth.getRedirectResult().catch(()=>{});
+  DB.auth.onAuthStateChanged(u=>{DB.user=u;authUI();faults();parts()});
+  DB.db.collection('faults').onSnapshot(s=>{const m={};s.forEach(d=>{const x=d.data();x.id=d.id;(m[x.m]=m[x.m]||[]).push(x)});Object.values(m).forEach(a=>a.sort((p,q)=>(q.ts||0)-(p.ts||0)));DB.faults=m;DB.ready=true;rerender()},e=>{console.warn(e);DB.ready=true;authUI()});
+  DB.db.collection('parts').onSnapshot(s=>{const m={},lays=[];s.forEach(d=>{const x=d.data();if(x.m==='__layout__'){lays.push(Object.assign({},x,{id:x.mid}));return}if(x.m==='__hist__')return;x.id=d.id;x.sh=x.sh||[];(m[x.m]=m[x.m]||[]).push(x)});if(lays.length||LAYS_SEEN){LAYS_SEEN=true;applyLayouts(lays)}const hh=location.hash.slice(1),hm=M.find(z=>z.id===hh);if(hm&&hm!==cur&&!EDIT.on){DB.parts=m;fromHash();return}Object.values(m).forEach(a=>a.sort((p,q)=>(p.o??1e9)-(q.o??1e9)||String(p.tag).localeCompare(q.tag,'en',{numeric:true})));DB.parts=m;rerender()},e=>console.warn(e));
+ }catch(e){console.warn('Firebase yüklenemedi',e);DB.on=false;authUI()}
+}
+function rerender(){const k=$('#qf').value,p=$('#qp').value,d=$('#qd').value;render();$('#qf').value=k;$('#qp').value=p;$('#qd').value=d;faults();parts();feeders()}
+function authUI(){
+ const el=$('#authcard');if(!el)return;
+ if(!FB_CONFIG||!DB.on){const home='https://kps16-bja.netlify.app/#'+cur.id;el.innerHTML=location.hostname==='kps16-bja.netlify.app'?'<h2>Düzenleme</h2><p class="note">Veritabanına bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p><button class="btn dark" type="button" onclick="location.reload()">Sayfayı yenile</button>':`<h2>Düzenleme</h2><p class="note">Giriş ve düzenleme sadece uygulamanın kendi adresinde çalışır. Bu sayfa sadece okuma içindir.</p><a class="btn dark" href="${home}" target="_blank" rel="noopener">kps16-bja.netlify.app adresinde aç</a>`;return}
+ document.body.classList.toggle('can-edit',isEd());$('#edbtn')&&($('#edbtn').textContent=(typeof EDIT!=='undefined'&&EDIT.on)?'✓ Düzenlemeyi bitir':'✎ Düzenle');
+ if(!DB.user){el.innerHTML='<h2>Düzenleme</h2><p class="note">Arıza kaydı eklemek ve listeleri düzenlemek için yetkili Google hesabıyla giriş yapın. Diğer herkes sadece okur.</p><button class="btn dark" type="button" data-act="login">Google ile giriş yap</button>';return}
+ const ed=isEd();
+ el.innerHTML=`<h2>Düzenleme</h2><p class="note">${esc(DB.user.email)} ile giriş yapıldı. ${ed?'Düzenleme yetkiniz var.':'Bu hesabın düzenleme yetkisi yok, sadece okuyabilirsiniz.'}</p>${ed?`<button class="btn" type="button" data-act="edit">${EDIT.on?'Düzenleme modunu kapat':'Görsel düzenleme modunu aç'}</button>`:''}${ed&&!(DB.faults[cur.id]||[]).length&&cur.faults.length?`<button class="btn" type="button" data-act="seed">Mevcut kayıtları veritabanına aktar (${cur.code})</button><p class="note">İlk kurulumda bir kez yapılır. Sonra kayıtlar buradan düzenlenir.</p>`:''}<button class="btn dark" type="button" data-act="logout">Çıkış yap</button>`;
+}
+async function login(){
+ const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+ try{await DB.auth.signInWithPopup(pr)}catch(e){if(/popup/i.test(e.code||''))await DB.auth.signInWithRedirect(pr);else alert('Giriş yapılamadı: '+(e.message||e))}
+}
+async function seed(){
+ if(!isEd())return;
+ if(!confirm(`${cur.code} için ${cur.faults.length} arıza kaydı ve ${cur.data.parts.length} parça veritabanına aktarılacak. Devam edilsin mi?`))return;
+ const now=Date.now(),all=[];
+ cur.faults.forEach((f,i)=>all.push(['faults',Object.assign({},f,{m:cur.id,ts:now-i*1000,status:f.status||'Kapandı'})]));
+ cur.data.parts.forEach((p,i)=>all.push(['parts',Object.assign({},p,{m:cur.id,o:i})]));
+ for(let i=0;i<all.length;i+=400){const b=DB.db.batch();all.slice(i,i+400).forEach(([c,x])=>b.set(DB.db.collection(c).doc(),x));await b.commit()}
+ alert('Aktarıldı.');
+}
+/* ----- Düzenleme penceresi ----- */
+function dlg(title,fields,data,onSave,onDel){
+ let d=$('#edlg');if(!d){d=document.createElement('dialog');d.id='edlg';document.body.appendChild(d)}
+ d.innerHTML=`<form method="dialog" id="efrm"><h2>${esc(title)}</h2>${fields.map(f=>`<label for="e_${f.k}">${esc(f.l)}</label>${f.type==='area'?`<textarea id="e_${f.k}" rows="${f.rows||4}" placeholder="${esc(f.ph||'')}">${esc(f.v(data))}</textarea>`:f.type==='select'?`<select id="e_${f.k}">${f.opts.map(o=>`<option${o===f.v(data)?' selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="e_${f.k}" value="${esc(f.v(data))}" placeholder="${esc(f.ph||'')}"${f.req?' required':''}${f.num?' inputmode="numeric"':''}>`}`).join('')}<div class="erow"><button class="btn" type="submit" value="ok">Kaydet</button><button class="btn dark" type="button" data-x="cancel">Vazgeç</button></div>${onDel?'<button class="btn del" type="button" data-x="del">Sil</button>':''}<p class="note" id="emsg"></p></form>`;
+ d.querySelector('[data-x=cancel]').onclick=()=>d.close();
+ if(onDel)d.querySelector('[data-x=del]').onclick=async()=>{if(!confirm('Bu kayıt silinsin mi? Geri alınamaz.'))return;try{await onDel();d.close()}catch(e){$('#emsg').textContent='Silinemedi: '+e.message}};
+ d.querySelector('#efrm').onsubmit=async e=>{e.preventDefault();const o={};fields.forEach(f=>o[f.k]=d.querySelector('#e_'+f.k).value.trim());try{await onSave(o);d.close()}catch(er){$('#emsg').textContent='Kaydedilemedi: '+er.message}};
+ d.showModal();
+}
+const today=()=>{const t=new Date();return String(t.getDate()).padStart(2,'0')+'.'+String(t.getMonth()+1).padStart(2,'0')+'.'+t.getFullYear()};
+function cktOpts(){return['Pano geneli',...D.feeders.map(f=>f.n)]}
+function editFault(x,pre){
+ x=x||Object.assign({d:today(),ckt:'Pano geneli',t:'',cause:'',steps:[],status:'Açık'},pre||{});
+ const opts=cktOpts();if(x.ckt&&!opts.includes(x.ckt))opts.push(x.ckt);
+ dlg(x.id?'Arıza kaydını düzenle':'Yeni arıza kaydı',[
+  {k:'d',l:'Tarih',v:o=>o.d||'',req:1},
+  {k:'ckt',l:'Devre',type:'select',opts,v:o=>o.ckt||''},
+  {k:'t',l:'Başlık (ne oldu?)',v:o=>o.t||'',req:1},
+  {k:'cause',l:'Neden',type:'area',rows:2,v:o=>o.cause||''},
+  {k:'steps',l:'Yapılanlar / çözüm (her satıra bir adım)',type:'area',rows:5,v:o=>(o.steps||[]).join('\n')},
+  {k:'status',l:'Durum',type:'select',opts:['Açık','Kapandı'],v:o=>o.status||'Kapandı'}
+ ],x,async o=>{
+  const v={d:o.d,ckt:o.ckt,t:o.t,cause:o.cause,steps:o.steps.split('\n').map(s=>s.trim()).filter(Boolean),status:o.status,m:cur.id,by:DB.user.email,upd:Date.now()};
+  if(x.id)await DB.db.collection('faults').doc(x.id).update(v);else await DB.db.collection('faults').add(Object.assign(v,{ts:Date.now()}));
+ },x.id?()=>DB.db.collection('faults').doc(x.id).delete():null);
+}
+function editPart(p){
+ p=p||{tag:'',d:'',t:'',tech:'',mk:'',pn:'',q:1,sh:[]};
+ dlg(p.id?'Parçayı düzenle':'Yeni parça',[
+  {k:'tag',l:'Etiket (ör. -Q2, AQ-06)',v:o=>o.tag||'',req:1},
+  {k:'d',l:'Tanım (ör. Kontaktör)',v:o=>tr(o.d)||''},
+  {k:'t',l:'Tip / model',v:o=>o.t||''},
+  {k:'tech',l:'Teknik değer',v:o=>o.tech||''},
+  {k:'mk',l:'Marka',v:o=>o.mk||''},
+  {k:'pn',l:'Parça no',v:o=>o.pn||''},
+  {k:'q',l:'Adet',v:o=>String(o.q??1),num:1},
+  {k:'sh',l:'Çizim sayfaları (virgülle)',v:o=>(o.sh||[]).join(', ')}
+ ],p,async o=>{
+  const v={tag:o.tag,d:o.d,t:o.t,tech:o.tech,mk:o.mk,pn:o.pn,q:Number(o.q)||1,sh:o.sh.split(',').map(s=>s.trim()).filter(Boolean),m:cur.id,by:DB.user.email,upd:Date.now()};
+  if(p.id)await DB.db.collection('parts').doc(p.id).update(v);else await DB.db.collection('parts').add(Object.assign(v,{o:Date.now()}));
+ },p.id?()=>DB.db.collection('parts').doc(p.id).delete():null);
+}
+function needDB(){if(cur.custom)return true;if(!(DB.parts[cur.id]||[]).length&&!(DB.faults[cur.id]||[]).length){alert('Önce Özet sekmesindeki "Mevcut kayıtları veritabanına aktar" butonuna basın.');go('ozet');return false}return true}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+ if(act==='login')login();else if(act==='logout')DB.auth.signOut();else if(act==='seed')seed();
+ else if(act==='edit')edToggle(!EDIT.on);
+ else if(act==='newf'){if(needDB())editFault()}
+ else if(act==='editf'){const x=getFaults().find(f=>f.id===a.dataset.id);if(x)editFault(x)}
+ else if(act==='newp'){if(needDB())editPart()}
+ else if(act==='editp'){const x=getParts().find(f=>f.id===a.dataset.id);if(x)editPart(x)}
+ else if(act==='savebildir'){if(!needDB())return;editFault(null,{ckt:$('#ckt').value.replace('Pano geneli / bilmiyorum','Pano geneli'),t:$('#what').value.split('\n')[0].slice(0,90),cause:$('#alarm').value?'Alarm: '+$('#alarm').value:'',steps:[$('#what').value,'Bildiren: '+$('#who').value,'Durum: '+$('#lvl').value].filter(Boolean),status:'Açık'})}
+});
+
+/* ================= GÖRSEL EDİTÖR ================= */
+const TABS=['ozet','devre','parca','ariza','bildir'];
+const TABN={ozet:'Özet',devre:'Devreler',parca:'Parçalar',ariza:'Arızalar',bildir:'Bildir'};
+const SYS_TAB={kpis:'ozet',docs:'ozet',bakim:'ozet',auth:'ozet',pages:'ozet',warn:'devre',feeders:'devre',parts:'parca',faults:'ariza',bildir:'bildir'};
+const SYS_N={kpis:'Özet sayıları',docs:'Belgeler',bakim:'Bakım',auth:'Giriş / düzenleme kartı',pages:'Proje sayfa rehberi',warn:'Güvenlik uyarısı',feeders:'Devre listesi',parts:'Parça listesi',faults:'Arıza kayıtları',bildir:'Arıza bildir formu'};
+const SYS={};document.querySelectorAll('[data-sys]').forEach(n=>SYS[n.dataset.sys]=n);
+const WARN_DEF=SYS.warn?SYS.warn.innerHTML:'';
+const BT={
+ heading:{n:'Başlık',i:'H',def:{text:'Yeni başlık',size:'Orta',align:'Sol'}},
+ note:{n:'Not kartı',i:'¶',def:{title:'Not',text:'Buraya yazın…',tone:'Beyaz'}},
+ warn:{n:'Uyarı kutusu',i:'!',def:{text:'Dikkat: …',tone:'Sarı'}},
+ links:{n:'Belge / link listesi',i:'🔗',def:{title:'Belgeler',items:[{k:'PDF',t:'Belge adı',s:'',u:''}]}},
+ checklist:{n:'Kontrol listesi',i:'✓',def:{title:'Kontrol listesi',period:'',items:'Madde 1\nMadde 2'}},
+ table:{n:'Tablo',i:'▦',def:{title:'Tablo',rows:'Sütun 1 | Sütun 2\nDeğer | Değer'}},
+ image:{n:'Resim / şema',i:'▣',def:{url:'',caption:''}},
+ button:{n:'Buton / bağlantı',i:'▶',def:{text:'Aç',url:'',tone:'Sarı'}},
+ divider:{n:'Ayırıcı çizgi',i:'—',def:{}}
+};
+const TONES={Beyaz:'',Sarı:'t-y',Koyu:'t-k',Kırmızı:'t-r',Mavi:'t-b',Yeşil:'t-g',Siyah:'t-k'};
+const EDIT={on:false,sel:null,orig:null,dirty:false,tab:'ozet',panel:'ekle'};
+const clone=o=>JSON.parse(JSON.stringify(o??null));
+const uid=()=>'b'+Math.random().toString(36).slice(2,9);
+const FIELDS=['code','name','sub','loc','specs','docs','bakim','bakimSrc','pagesTitle','pagesNote','warnText'];
+function defLayout(m){return{ozet:['kpis','docs','bakim','pages','auth'].map(s=>({id:'s-'+s,sys:s})),devre:[{id:'s-warn',sys:'warn'},{id:'s-feeders',sys:'feeders'}],parca:[{id:'s-parts',sys:'parts'}],ariza:[{id:'s-faults',sys:'faults'}],bildir:[{id:'s-bildir',sys:'bildir'}]}}
+function lay(){if(!cur.layout)cur.layout=defLayout(cur);TABS.forEach(t=>cur.layout[t]=cur.layout[t]||[]);return cur.layout}
+function findB(id){const L=lay();for(const t of TABS){const i=L[t].findIndex(b=>b.id===id);if(i>-1)return{t,i,b:L[t][i]}}return null}
+function curTab(){return(document.querySelector('main section.on')||{}).id||'ozet'}
+function driveImg(u){const m=String(u||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]{20,})/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1600':u}
+function safeUrl(u){u=String(u||'').trim();return /^(https?:|mailto:|tel:|#)/i.test(u)?u:(u?'https://'+u:'')}
+function ce(f){return EDIT.on?` contenteditable="true" data-f="${f}" spellcheck="false"`:''}
+function blockHTML(b){
+ const p=b.p||{};
+ switch(b.type){
+  case 'heading':return `<h2 class="ub-h s-${esc(p.size)} a-${esc(p.align)}"${ce('text')}>${esc(p.text)}</h2>`;
+  case 'note':return `<div class="card ${TONES[p.tone]||''}"><h2${ce('title')}>${esc(p.title)}</h2><p class="ub-t"${ce('text')}>${esc(p.text)}</p></div>`;
+  case 'warn':return `<div class="warn ${TONES[p.tone]||''}"${ce('text')}>${esc(p.text)}</div>`;
+  case 'links':return `<div class="card">${p.title?`<h2${ce('title')}>${esc(p.title)}</h2>`:''}${(p.items||[]).map(d=>d.h?`<h3 class="dh">${esc(d.h)}</h3>`:`<a class="doc" href="${esc(safeUrl(d.u)||'#')}" target="_blank" rel="noopener"><span class="ico">${esc(d.k||'LİNK')}</span><div>${esc(d.t)}${d.s?`<small>${esc(d.s)}</small>`:''}</div><span class="go">›</span></a>`).join('')}</div>`;
+  case 'checklist':return `<div class="card mt"><h3><span${ce('title')}>${esc(p.title)}</span>${p.period?`<span class="per">${esc(p.period)}</span>`:''}</h3><ul>${String(p.items||'').split('\n').filter(s=>s.trim()).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+  case 'table':{const r=String(p.rows||'').split('\n').filter(s=>s.trim()).map(s=>s.split('|').map(c=>c.trim()));return `<div class="card">${p.title?`<h2${ce('title')}>${esc(p.title)}</h2>`:''}<div class="tw"><table class="ub-tb">${r.map((c,i)=>`<tr>${c.map(x=>i?`<td>${esc(x)}</td>`:`<th>${esc(x)}</th>`).join('')}</tr>`).join('')}</table></div></div>`}
+  case 'image':return `<figure class="card ub-img">${p.url?`<img src="${esc(driveImg(safeUrl(p.url)))}" alt="${esc(p.caption||'Resim')}" loading="lazy">`:`<div class="empty">Resim linki eklenmedi. Yan panelden bir resim linki girin.</div>`}${p.caption||EDIT.on?`<figcaption${ce('caption')}>${esc(p.caption||'')}</figcaption>`:''}</figure>`;
+  case 'button':return `<a class="btn ${p.tone==='Siyah'?'dark':''}" href="${esc(safeUrl(p.url)||'#')}" target="_blank" rel="noopener"${EDIT.on?' onclick="return false"':''}><span${ce('text')}>${esc(p.text)}</span></a>`;
+  case 'divider':return '<hr class="ub-hr">';
+ }
+ return '';
+}
+function layoutRender(){
+ const L=lay();
+ if(SYS.warn)SYS.warn.innerHTML=cur.warnText?esc(cur.warnText):WARN_DEF;
+ const used=new Set();
+ TABS.forEach(t=>{
+  const sec=document.getElementById(t);const foot=sec.querySelector('footer');
+  [...sec.children].forEach(c=>{if(c.tagName!=='STYLE'&&c.tagName!=='FOOTER')c.remove()});
+  const add=(el)=>foot?sec.insertBefore(el,foot):sec.appendChild(el);
+  L[t].forEach(b=>{
+   const w=document.createElement('div');w.className='blk'+(b.hidden?' hid':'')+(EDIT.sel===b.id?' sel':'');w.dataset.bid=b.id;
+   if(b.sys){if(!SYS[b.sys])return;used.add(b.sys);w.appendChild(SYS[b.sys]);w.classList.add('sysb')}
+   else w.innerHTML=blockHTML(b);
+   if(EDIT.on)w.insertAdjacentHTML('afterbegin',`<div class="btb"><span class="hdl" title="Tutup sürükleyin">⠿</span><b>${esc(b.sys?SYS_N[b.sys]:BT[b.type]?.n||'Blok')}</b>${b.hidden?'<i>gizli</i>':''}<button type="button" data-e="up" title="Yukarı">↑</button><button type="button" data-e="down" title="Aşağı">↓</button>${b.sys==='auth'?'':`<button type="button" data-e="hide" title="${b.hidden?'Göster':'Gizle'}">${b.hidden?'👁':'⦸'}</button>`}${b.sys?'':'<button type="button" data-e="del" title="Sil">✕</button>'}</div>`);
+   add(w);
+  });
+ });
+ Object.keys(SYS).forEach(s=>{if(!used.has(s)){const w=document.createElement('div');w.className='blk hid orphan';w.appendChild(SYS[s]);document.getElementById(SYS_TAB[s]).appendChild(w)}});
+ 
+}
+/* ----- düzenleme modu ----- */
+function edToggle(on){
+ if(on&&!isEd())return;
+ if(on){EDIT.on=true;EDIT.orig=snap();EDIT.dirty=false;EDIT.sel=null;document.body.classList.add('editing')}
+ else{if(EDIT.dirty&&!confirm('Kaydedilmemiş değişiklikler var. Çıkılırsa kaybolacak. Çıkılsın mı?'))return;if(EDIT.dirty)restore(EDIT.orig);EDIT.on=false;EDIT.sel=null;document.body.classList.remove('editing');$('#epanel')?.remove()}
+ render();if(EDIT.on)panel();
+}
+function snap(){const o={};FIELDS.forEach(f=>o[f]=clone(cur[f]));o.layout=clone(lay());return o}
+function restore(o){FIELDS.forEach(f=>{if(o[f]!==undefined&&o[f]!==null)cur[f]=clone(o[f]);else delete cur[f]});cur.layout=clone(o.layout)}
+function dirty(){EDIT.dirty=true;const s=$('#esave');if(s)s.disabled=false}
+function edRender(keepPanel){const y=scrollY;render();scrollTo(0,y);if(!keepPanel)panel()}
+async function edSave(){
+ if(!DB.on||!isEd()){alert('Kaydetmek için yetkili hesapla giriş yapın.');return}
+ const doc=clone(snap());doc.tabs=doc.layout;delete doc.layout;doc.custom=!!cur.custom;doc.upd=Date.now();doc.by=DB.user.email;
+ Object.keys(doc).forEach(k=>{if(doc[k]===null||doc[k]===undefined)delete doc[k]});
+ try{
+  await DB.db.collection('parts').doc('layout_'+cur.id).set(Object.assign({},doc,{m:'__layout__',mid:cur.id}));
+  await DB.db.collection('parts').add({m:'__hist__',mid:cur.id,doc,ts:doc.upd,by:doc.by});
+  EDIT.dirty=false;EDIT.orig=snap();toast('Kaydedildi. Herkes yeni hali görüyor.');panel();
+ }catch(e){alert('Kaydedilemedi: '+e.message)}
+}
+function toast(t){let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),2600)}
+/* ----- bloklar ----- */
+function addBlock(type,tab,idx){const L=lay();const b={id:uid(),type,p:clone(BT[type].def)};tab=tab||curTab();if(idx==null||idx<0)idx=L[tab].length;L[tab].splice(idx,0,b);EDIT.sel=b.id;EDIT.panel='sec';dirty();edRender();return b}
+function moveBlock(id,tab,idx){const L=lay(),f=findB(id);if(!f)return;L[f.t].splice(f.i,1);if(f.t===tab&&idx>f.i)idx--;L[tab].splice(Math.max(0,Math.min(idx,L[tab].length)),0,f.b);dirty();edRender()}
+document.addEventListener('click',e=>{
+ if(!EDIT.on)return;
+ const bt=e.target.closest('.btb button');
+ if(bt){e.preventDefault();const id=bt.closest('.blk').dataset.bid,f=findB(id);if(!f)return;const a=bt.dataset.e,arr=lay()[f.t];
+  if(a==='up'&&f.i>0){arr.splice(f.i,1);arr.splice(f.i-1,0,f.b)}
+  else if(a==='down'&&f.i<arr.length-1){arr.splice(f.i,1);arr.splice(f.i+1,0,f.b)}
+  else if(a==='hide')f.b.hidden=!f.b.hidden;
+  else if(a==='del'){if(!confirm('Bu blok silinsin mi?'))return;arr.splice(f.i,1);if(EDIT.sel===id)EDIT.sel=null}
+  else return;
+  dirty();edRender();return}
+ const blk=e.target.closest('main .blk');
+ if(blk&&!e.target.closest('[data-act],input,select,textarea,button,a:not(.btn)')){if(EDIT.sel!==blk.dataset.bid){EDIT.sel=blk.dataset.bid;EDIT.panel='sec';document.querySelectorAll('main .blk.sel').forEach(x=>x.classList.remove('sel'));blk.classList.add('sel');panel()}}
+ else if(e.target.closest('header')&&!e.target.closest('select,button')){EDIT.panel='sayfa';panel()}
+},true);
+document.addEventListener('input',e=>{
+ if(!EDIT.on)return;const el=e.target.closest('[contenteditable][data-f]');if(!el)return;
+ const id=el.closest('.blk')?.dataset.bid,f=id&&findB(id);if(!f)return;
+ f.b.p=f.b.p||{};f.b.p[el.dataset.f]=el.innerText.replace(/\n$/,'');dirty();
+ const pf=document.querySelector(`#epanel [data-pf="${el.dataset.f}"]`);if(pf&&EDIT.sel===id)pf.value=f.b.p[el.dataset.f];
+});
+/* ----- sürükle bırak (fare + dokunmatik) ----- */
+let DRAG=null;
+document.addEventListener('pointerdown',e=>{
+ if(!EDIT.on)return;const h=e.target.closest('.hdl'),c=e.target.closest('.pal');
+ if(!h&&!c)return;e.preventDefault();
+ DRAG={x:e.clientX,y:e.clientY,moved:false,id:h?h.closest('.blk').dataset.bid:null,type:c?c.dataset.type:null,label:h?h.nextElementSibling.textContent:c.textContent.trim()};
+ (h||c).setPointerCapture?.(e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+ if(!DRAG)return;
+ if(!DRAG.moved&&Math.hypot(e.clientX-DRAG.x,e.clientY-DRAG.y)<6)return;
+ if(!DRAG.moved){DRAG.moved=true;const g=document.createElement('div');g.id='ghost';g.textContent=DRAG.label;document.body.appendChild(g);const ind=document.createElement('div');ind.id='dropind';document.body.appendChild(ind);document.body.classList.add('dragging')}
+ const g=$('#ghost');g.style.left=e.clientX+12+'px';g.style.top=e.clientY+12+'px';
+ if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-170)scrollBy(0,14);
+ const t=dropTarget(e.clientX,e.clientY),ind=$('#dropind');
+ if(t){ind.style.display='block';ind.style.left=t.r.left+'px';ind.style.width=t.r.width+'px';ind.style.top=t.y-2+'px';DRAG.t=t}else{ind.style.display='none';DRAG.t=null}
+});
+function dropTarget(x,y){
+ const tab=curTab(),sec=document.getElementById(tab);const bl=[...sec.querySelectorAll(':scope>.blk:not(.orphan)')];
+ const sr=sec.getBoundingClientRect();if(x<sr.left-20||x>sr.right+20)return null;
+ const L=lay()[tab];let idx=L.length,yy=null,r=sr;
+ for(let i=0;i<bl.length;i++){const br=bl[i].getBoundingClientRect();if(y<br.top+br.height/2){idx=L.findIndex(b=>b.id===bl[i].dataset.bid);yy=br.top-6;r=br;break}}
+ if(yy===null){const last=bl[bl.length-1];const lr=last?last.getBoundingClientRect():sr;yy=last?lr.bottom+6:sr.top+10;r=last?lr:sr}
+ return{tab,idx,y:yy,r}
+}
+document.addEventListener('pointerup',e=>{
+ if(!DRAG)return;const d=DRAG;DRAG=null;$('#ghost')?.remove();$('#dropind')?.remove();document.body.classList.remove('dragging');
+ if(!d.moved){if(d.type)addBlock(d.type,curTab());return}
+ if(!d.t)return;
+ if(d.type)addBlock(d.type,d.t.tab,d.t.idx);else moveBlock(d.id,d.t.tab,d.t.idx);
+});
+document.addEventListener('pointercancel',()=>{DRAG=null;$('#ghost')?.remove();$('#dropind')?.remove();document.body.classList.remove('dragging')});
+/* ----- yan panel ----- */
+function fld(k,l,v,o={}){const id='pf_'+k;if(o.type==='area')return `<label for="${id}">${esc(l)}</label><textarea id="${id}" data-pf="${k}" rows="${o.rows||4}">${esc(v??'')}</textarea>${o.hint?`<p class="note">${esc(o.hint)}</p>`:''}`;if(o.opts)return `<label for="${id}">${esc(l)}</label><select id="${id}" data-pf="${k}">${o.opts.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;return `<label for="${id}">${esc(l)}</label><input id="${id}" data-pf="${k}" value="${esc(v??'')}" placeholder="${esc(o.ph||'')}">${o.hint?`<p class="note">${esc(o.hint)}</p>`:''}`}
+function listEd(key,cols,items){return `<div class="led" data-led="${key}">${(items||[]).map((it,i)=>`<div class="lrow" data-i="${i}">${cols.map(c=>c.type==='area'?`<textarea data-c="${c.k}" rows="3" placeholder="${esc(c.l)}">${esc(Array.isArray(it[c.k])?it[c.k].join('\n'):it[c.k]??'')}</textarea>`:`<input data-c="${c.k}" placeholder="${esc(c.l)}" value="${esc(it[c.k]??'')}">`).join('')}<div class="lbt"><button type="button" data-l="up">↑</button><button type="button" data-l="down">↓</button><button type="button" data-l="del">✕</button></div></div>`).join('')}<button type="button" class="addb" data-l="add">+ Satır ekle</button></div>`}
+const BLOCK_FORM={
+ heading:p=>fld('text','Yazı',p.text)+fld('size','Boyut',p.size,{opts:['Büyük','Orta','Küçük']})+fld('align','Hizalama',p.align,{opts:['Sol','Orta']}),
+ note:p=>fld('title','Başlık',p.title)+fld('text','Metin',p.text,{type:'area',rows:6})+fld('tone','Renk',p.tone,{opts:['Beyaz','Sarı','Koyu','Kırmızı','Mavi','Yeşil']}),
+ warn:p=>fld('text','Uyarı metni',p.text,{type:'area'})+fld('tone','Renk',p.tone,{opts:['Sarı','Kırmızı','Mavi','Yeşil']}),
+ links:p=>fld('title','Başlık',p.title)+'<label>Bağlantılar</label><p class="note">Her satır bir belge. "Ara başlık" doluysa o satır başlık olarak görünür. Link alanına Drive veya web adresini yapıştırın.</p>'+listEd('items',[{k:'h',l:'Ara başlık (isteğe bağlı)'},{k:'k',l:'Tür (PDF, DOC, LİNK)'},{k:'t',l:'Belge adı'},{k:'s',l:'Açıklama'},{k:'u',l:'Link (https://…)'}],p.items),
+ checklist:p=>fld('title','Başlık',p.title)+fld('period','Periyot etiketi (ör. Haftalık)',p.period)+fld('items','Maddeler (her satıra bir madde)',p.items,{type:'area',rows:7}),
+ table:p=>fld('title','Başlık',p.title)+fld('rows','Satırlar',p.rows,{type:'area',rows:8,hint:'Her satır bir tablo satırı. Hücreleri | işaretiyle ayırın. İlk satır başlık satırıdır.'}),
+ image:p=>fld('url','Resim linki',p.url,{ph:'https://…',hint:'Drive resmi için dosyayı "Bağlantıya sahip herkes" ile paylaşıp linkini yapıştırın.'})+fld('caption','Alt yazı',p.caption),
+ button:p=>fld('text','Buton yazısı',p.text)+fld('url','Açılacak link',p.url,{ph:'https://…'})+fld('tone','Renk',p.tone,{opts:['Sarı','Siyah']}),
+ divider:()=>'<p class="note">Ayırıcı çizginin ayarı yok.</p>'
+};
+const SYS_FORM={
+ docs:()=>'<p class="note">Belgeler kartının içeriği. "Ara başlık" doluysa satır başlık olur.</p>'+listEd('docs',[{k:'h',l:'Ara başlık (isteğe bağlı)'},{k:'k',l:'Tür (PDF, DOC, DİR)'},{k:'t',l:'Belge adı'},{k:'s',l:'Açıklama'},{k:'u',l:'Link'}],cur.docs),
+ bakim:()=>'<p class="note">Her satır bir bakım grubu. Maddeleri alt alta yazın.</p>'+listEd('bakim',[{k:'t',l:'Başlık'},{k:'p',l:'Periyot (ör. 4 ayda bir)'},{k:'i',l:'Maddeler (her satıra bir)',type:'area'}],cur.bakim)+fld('bakimSrc','Kaynak notu',cur.bakimSrc),
+ pages:()=>fld('pagesTitle','Başlık',cur.pagesTitle)+fld('pagesNote','Açıklama',cur.pagesNote),
+ warn:()=>fld('warnText','Uyarı metni',cur.warnText||SYS.warn.innerText,{type:'area'}),
+};
+function panel(){
+ if(!EDIT.on)return;let p=$('#epanel');
+ if(!p){p=document.createElement('aside');p.id='epanel';p.setAttribute('aria-label','Düzenleme paneli');document.body.appendChild(p)}
+ const tabs=[['ekle','Ekle'],['sec','Seçili'],['sayfa','Sayfa'],['gecmis','Geçmiş']];
+ let body='';
+ if(EDIT.panel==='ekle'){
+  const hid=TABS.flatMap(t=>lay()[t].filter(b=>b.hidden).map(b=>({t,b})));
+  const miss=Object.keys(SYS).filter(s=>!TABS.some(t=>lay()[t].some(b=>b.sys===s)));
+  body=`<p class="note">Bir bloğu tutup sayfada istediğiniz yere sürükleyin, ya da dokunarak bu sekmenin (<b>${esc(TABN[curTab()])}</b>) sonuna ekleyin.</p><div class="palg">${Object.entries(BT).map(([k,v])=>`<div class="pal" data-type="${k}"><span>${v.i}</span>${esc(v.n)}</div>`).join('')}</div>`
+  +(hid.length||miss.length?`<h3>Gizli bölümler</h3>${hid.map(({t,b})=>`<div class="hrow">${esc(b.sys?SYS_N[b.sys]:BT[b.type]?.n)} <small>${esc(TABN[t])}</small><button type="button" data-p="show" data-id="${esc(b.id)}">Göster</button></div>`).join('')}${miss.map(s=>`<div class="hrow">${esc(SYS_N[s])}<button type="button" data-p="restore" data-s="${s}">Geri getir</button></div>`).join('')}`:'')
+  +`<h3>Makineler</h3><button type="button" class="btn dark" data-p="newm">+ Yeni makine ekle</button>`;
+ }else if(EDIT.panel==='sec'){
+  const f=EDIT.sel&&findB(EDIT.sel);
+  if(!f)body='<p class="note">Sayfada düzenlemek istediğiniz bloğa dokunun. Yazılara doğrudan dokunup da değiştirebilirsiniz.</p>';
+  else{const b=f.b;body=`<h3>${esc(b.sys?SYS_N[b.sys]:BT[b.type]?.n)}</h3>`+(b.sys?(SYS_FORM[b.sys]?SYS_FORM[b.sys]():'<p class="note">Bu bölümün içeriği kendi sekmesindeki butonlarla düzenlenir. Buradan sadece yerini değiştirebilir veya gizleyebilirsiniz.</p>'):BLOCK_FORM[b.type](b.p||{}))+(b.sys&&b.sys!=='auth'||!b.sys?fld('__tab','Hangi sekmede dursun?',TABN[f.t],{opts:TABS.map(t=>TABN[t])}):'')+`<div class="erow">${b.sys==='auth'?'':`<button type="button" class="btn dark" data-p="hide">${b.hidden?'Göster':'Gizle'}</button>`}${b.sys?'':`<button type="button" class="btn del" data-p="del">Sil</button>`}</div>`}
+ }else if(EDIT.panel==='sayfa'){
+  body=fld('code','Kısa kod (üstte siyah etiket)',cur.code)+fld('name','Makine adı',cur.name)+fld('sub','Alt açıklama',cur.sub,{type:'area',rows:2})+fld('loc','Konum',cur.loc)+'<label>Bilgi etiketleri</label>'+listEd('specs',[{k:'v',l:'Etiket yazısı'}],(cur.specs||[]).map(v=>({v})))
+  +`<button type="button" class="btn" data-p="qr">Bu makinenin QR kodu</button><button type="button" class="btn dark" data-p="reset">Sayfa düzenini varsayılana döndür</button>${cur.custom?'<button type="button" class="btn del" data-p="delm">Bu makineyi sil</button>':''}`;
+ }else{
+  body='<p class="note">Son kaydedilen sürümler. Birine dönüp kontrol edin, beğenirseniz Kaydet\'e basın.</p><div id="hist">Yükleniyor…</div>';
+  loadHist();
+ }
+ const ae=document.activeElement,aid=ae&&p.contains(ae)?ae.id||null:null;
+ p.innerHTML=`<div class="eph"><b>Düzenleme modu</b><button type="button" id="esave" class="btn" ${EDIT.dirty?'':'disabled'} data-p="save">Kaydet</button><button type="button" class="btn dark" data-p="close">Çık</button></div><div class="ept">${tabs.map(([k,l])=>`<button type="button" data-pt="${k}" aria-pressed="${EDIT.panel===k}">${l}</button>`).join('')}</div><div class="epb">${body}</div>`;
+ if(aid)document.getElementById(aid)?.focus();
+}
+async function loadHist(){
+ const el=()=>$('#hist');if(!DB.on){el()&&(el().textContent='Bağlantı yok.');return}
+ try{const s=await DB.db.collection('parts').where('m','==','__hist__').get();const a=[];s.forEach(d=>{const x=d.data();if(x.mid===cur.id)a.push(Object.assign({id:d.id},x))});a.sort((x,y)=>y.ts-x.ts);
+  if(el())el().innerHTML=a.length?a.slice(0,20).map(h=>`<div class="hrow">${esc(new Date(h.ts).toLocaleString('tr-TR'))}<small>${esc(h.by||'')}</small><button type="button" data-p="hist" data-id="${esc(h.id)}">Bu sürüme dön</button></div>`).join(''):'<p class="note">Henüz kayıtlı sürüm yok.</p>';
+  HIST=a}catch(e){if(el())el().textContent='Geçmiş okunamadı: '+e.message}
+}
+let HIST=[];
+document.addEventListener('click',async e=>{
+ const pt=e.target.closest('#epanel [data-pt]');if(pt){EDIT.panel=pt.dataset.pt;panel();return}
+ const b=e.target.closest('#epanel [data-p]');if(!b)return;const a=b.dataset.p;
+ if(a==='save')edSave();
+ else if(a==='close')edToggle(false);
+ else if(a==='show'){const f=findB(b.dataset.id);if(f){f.b.hidden=false;dirty();edRender()}}
+ else if(a==='restore'){lay()[SYS_TAB[b.dataset.s]].push({id:'s-'+b.dataset.s,sys:b.dataset.s});dirty();edRender()}
+ else if(a==='hide'||a==='del'){const f=findB(EDIT.sel);if(!f)return;if(a==='hide')f.b.hidden=!f.b.hidden;else{if(!confirm('Bu blok silinsin mi?'))return;lay()[f.t].splice(f.i,1);EDIT.sel=null}dirty();edRender()}
+ else if(a==='reset'){if(!confirm('Bu makinenin sayfa düzeni ve yazıları ilk haline dönsün mü? Kaydet\'e basana kadar kalıcı olmaz.'))return;if(cur._base)restore(Object.assign(clone(cur._base),{layout:defLayout(cur)}));else cur.layout=defLayout(cur);dirty();edRender()}
+ else if(a==='hist'){const h=HIST.find(x=>x.id===b.dataset.id);if(!h)return;const d=clone(h.doc);d.layout=d.tabs;restore(d);dirty();edRender();toast('Sürüm yüklendi. Kalıcı olması için Kaydet\'e basın.')}
+ else if(a==='qr')showQR();
+ else if(a==='newm')newMachine();
+ else if(a==='delm'){if(!confirm(cur.code+' makinesi silinsin mi? Arıza kayıtları ve parçaları veritabanında kalır.'))return;try{await DB.db.collection('parts').doc('layout_'+cur.id).delete();EDIT.dirty=false;edToggle(false);location.hash='';location.reload()}catch(er){alert(er.message)}}
+});
+function pfChange(e){
+ const el=e.target;if(!el.closest('#epanel'))return;
+ const led=el.closest('[data-led]');
+ if(led){const key=led.dataset.led,row=el.closest('.lrow');if(!row)return;const i=+row.dataset.i,c=el.dataset.c;const arr=ledArr(key);if(!arr[i])return;arr[i][c]=c==='i'?el.value.split('\n').filter(s=>s.trim()):el.value;ledSet(key,arr);dirty();edRender(true);return}
+ const k=el.dataset.pf;if(!k)return;
+ if(k==='__tab'){const f=findB(EDIT.sel);const t=TABS.find(x=>TABN[x]===el.value);if(f&&t&&t!==f.t){lay()[f.t].splice(f.i,1);lay()[t].push(f.b);dirty();go(t);edRender()}return}
+ const f=EDIT.sel&&findB(EDIT.sel);
+ if(EDIT.panel==='sec'&&f&&!f.b.sys){f.b.p=f.b.p||{};f.b.p[k]=el.value}
+ else cur[k]=el.value;
+ dirty();edRender(true);
+}
+document.addEventListener('input',e=>{if(e.target.matches('#epanel input,#epanel textarea'))pfChange(e)});
+document.addEventListener('change',e=>{if(e.target.matches('#epanel select'))pfChange(e)});
+function ledArr(key){if(key==='specs')return(cur.specs||[]).map(v=>({v}));if(key==='items'){const f=findB(EDIT.sel);return f.b.p.items=f.b.p.items||[]}return cur[key]=cur[key]||[]}
+function ledSet(key,arr){if(key==='specs')cur.specs=arr.map(x=>x.v||'');else if(key==='items'){findB(EDIT.sel).b.p.items=arr}else cur[key]=arr}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#epanel [data-l]');if(!b)return;const led=b.closest('[data-led]'),key=led.dataset.led,arr=ledArr(key);
+ const i=b.closest('.lrow')?+b.closest('.lrow').dataset.i:-1,a=b.dataset.l;
+ if(a==='add')arr.push({});else if(a==='del'){if(!confirm('Satır silinsin mi?'))return;arr.splice(i,1)}else if(a==='up'&&i>0)arr.splice(i-1,0,arr.splice(i,1)[0]);else if(a==='down'&&i<arr.length-1)arr.splice(i+1,0,arr.splice(i,1)[0]);
+ ledSet(key,arr);dirty();edRender();
+});
+/* ----- yeni makine ----- */
+function blankMachine(id,code,name){return{id,code,name,sub:'',loc:'KPS16',specs:[],custom:true,data:{parts:[],feeders:[],groups:[],pg:{}},kpis:()=>[[D.feeders.length,'çıkış devresi'],[D.parts.length,'parça kalemi'],[getFaults().length,'arıza kaydı']],pagesTitle:'Sayfa rehberi',pagesNote:'',bakimSrc:'',docs:[],bakim:[],faults:[]}}
+async function newMachine(){
+ if(EDIT.dirty&&!confirm('Bu makinedeki kaydedilmemiş değişiklikler kaybolacak. Devam edilsin mi?'))return;
+ const code=(prompt('Yeni makinenin kısa kodu (ör. +BJA0_2, PUMP-3):')||'').trim();if(!code)return;
+ const name=(prompt('Makine adı (ör. Yangın pompası):')||'').trim()||code;
+ let id=code.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||uid();while(M.some(m=>m.id===id))id+='-2';
+ const m=blankMachine(id,code,name);m.layout={ozet:[{id:'s-kpis',sys:'kpis'},{id:'s-docs',sys:'docs'},{id:'s-bakim',sys:'bakim'},{id:'s-auth',sys:'auth'},{id:'s-pages',sys:'pages',hidden:true}],devre:[{id:'s-warn',sys:'warn'},{id:'s-feeders',sys:'feeders',hidden:true}],parca:[{id:'s-parts',sys:'parts'}],ariza:[{id:'s-faults',sys:'faults'}],bildir:[{id:'s-bildir',sys:'bildir'}]};
+ M.push(m);EDIT.dirty=false;cur=m;EDIT.orig=snap();location.hash=id;render();go('ozet');dirty();EDIT.panel='sayfa';panel();
+ toast('Makine oluşturuldu. Bilgileri doldurup Kaydet\'e basın.');
+}
+function applyLayouts(docs){
+ docs.forEach(d=>{
+  let m=M.find(x=>x.id===d.id);
+  if(!m){if(!d.custom)return;m=blankMachine(d.id,d.code,d.name);M.push(m)}
+  if(!m._base){m._base={};FIELDS.forEach(f=>m._base[f]=clone(m[f]))}
+  if(EDIT.on&&m===cur)return;
+  FIELDS.forEach(f=>{if(d[f]!==undefined)m[f]=clone(d[f])});m.layout=clone(d.tabs)||null;
+ });
+}
+/* ----- QR ----- */
+async function showQR(){
+ const url=location.origin+location.pathname+'#'+cur.id;
+ try{if(!window.qrcode)await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js')}catch(e){alert('QR aracı yüklenemedi, internet bağlantısını kontrol edin.');return}
+ const q=qrcode(0,'H');q.addData(url);q.make();const n=q.getModuleCount(),s=12,qz=4,W=(n+qz*2)*s,H=W+260;
+ const c=document.createElement('canvas');c.width=W+80;c.height=H;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#ffc400';g.fillRect(0,0,c.width,150);g.fillStyle='#141414';g.fillRect(0,140,c.width,10);
+ g.textAlign='center';g.font='bold 54px "Barlow Condensed",Arial';g.fillText((cur.loc?cur.loc+' · ':'')+cur.code,c.width/2,70);g.font='30px Inter,Arial';g.fillText(String(cur.name).slice(0,40)+' – Makine kartı',c.width/2,120);
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(40+(k+qz)*s,160+(r+qz)*s,s,s);
+ g.font='bold 28px Inter,Arial';g.fillText('Okutun: devreler, parçalar, arıza kayıtları',c.width/2,160+W+40);g.font='22px Inter,Arial';g.fillStyle='#555';g.fillText(url.replace(/^https?:\/\//,''),c.width/2,160+W+80);
+ g.strokeStyle='#141414';g.lineWidth=8;g.strokeRect(4,4,c.width-8,c.height-8);
+ const png=c.toDataURL('image/png');
+ dlg('QR kodu – '+cur.code,[],{},async()=>{},null);
+ const f=$('#efrm');f.querySelector('.erow').innerHTML=`<a class="btn" href="${png}" download="${esc(cur.code.replace(/[^\w.-]+/g,'_'))}_QR.png">PNG indir</a><button class="btn dark" type="button" onclick="this.closest('dialog').close()">Kapat</button>`;
+ f.insertAdjacentHTML('afterbegin','');f.querySelector('h2').insertAdjacentHTML('afterend',`<img src="${png}" alt="QR kodu" style="width:100%;border-radius:10px;margin:8px 0"><p class="note">${esc(url)}</p>`);
+}
+
+M.forEach(m=>{if(!m._base){m._base={};FIELDS.forEach(f=>m._base[f]=clone(m[f]))}});
+render();fromHash();fbInit();
+}
+</script>
+</body>
+</html>
